@@ -226,5 +226,7 @@ class LiveModeGuardTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 2)
 
 
-if __name__ == "__main__":  # pragma: no cover  # reason: entrada directa de unittest; no se ejecuta bajo pytest
+if (
+    __name__ == "__main__"
+):  # pragma: no cover  # reason: entrada directa de unittest; no se ejecuta bajo pytest
     unittest.main()

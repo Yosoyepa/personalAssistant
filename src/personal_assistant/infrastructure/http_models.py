@@ -185,4 +185,3 @@ class OutboxResolveResponse(BaseModel):
     message_id: str
     status: str
     attempts: int
-

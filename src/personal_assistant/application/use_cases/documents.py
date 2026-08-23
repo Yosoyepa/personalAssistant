@@ -34,7 +34,9 @@ class DocumentService:
     def __init__(self, traces: TraceRecorderPort | None = None) -> None:
         self._traces = traces
 
-    def summarize(self, principal: Principal, document: DocumentInput) -> DocumentSummary:
+    def summarize(
+        self, principal: Principal, document: DocumentInput
+    ) -> DocumentSummary:
         if len(document.content) > self.max_bytes:
             raise ValueError("document exceeds small-document limit")
 
@@ -62,7 +64,9 @@ class DocumentService:
         if len(words) > SUMMARY_WORD_LIMIT:
             summary = f"{summary}..."
         if not summary:
-            raise AssistantError(ErrorCode.VALIDATION_FAILED, "document has no extractable text")
+            raise AssistantError(
+                ErrorCode.VALIDATION_FAILED, "document has no extractable text"
+            )
 
         # Output scan: the produced summary is assistant-facing output, so a
         # blocking content-policy finding raises after the event is emitted.

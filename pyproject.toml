@@ -61,7 +61,7 @@ include = ["personal_assistant*"]
 personal_assistant = ["infrastructure/migrations/sql/*.sql"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]
 
 [tool.coverage.run]
@@ -127,6 +127,32 @@ ignore = [
   # across tests and business logic; rejected project-wide.
   "PLR2004",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Los tests pueden usar assert (S101) y no necesitan docstrings en cada caso.
+"tests/**" = ["S101", "D100", "D101", "D102", "D103", "ANN", "PLR2004", "FBT"]
+# Los fixtures del red team son código deliberadamente malo: es su propósito.
+"quality/redteam/**" = ["ALL"]
+# Los __init__.py pueden estar vacíos sin docstring de módulo.
+"**/__init__.py" = ["D104"]
+# Escenarios de aceptación generados por la pipeline: líneas largas y paths.
+"tests/acceptance/generated/**" = ["E501", "PTH123", "D"]
+# Constante-nombre para el gate de secretos, no una credencial real.
+"tools/wct/model.py" = ["S105"]
+# TODO(owner=yosoyepa, issue=#28): particionar ir_dry en subfunciones puras.
+"tools/wct/accept/pipeline.py" = ["C901", "PLR0912", "PLR0915"]
+# TODO(owner=yosoyepa, issue=#28): extraer el walker de imports del analizador.
+"tools/wct/archmetrics/analyzer.py" = ["C901", "PLR0911", "PLR0912", "PLR0915"]
+# TODO(owner=yosoyepa, issue=#28): despachar subcomandos a módulos propios.
+"tools/wct/cli.py" = ["C901", "PLR0911", "PLR0912", "PLR0915"]
+# TODO(owner=yosoyepa, issue=#28): separar comparación de forma de extracción.
+"tools/wct/dry/analyzer.py" = ["C901", "PLR0912"]
+# TODO(owner=yosoyepa, issue=#28): tabular los patrones del guard por evento.
+"tools/wct/hooks/guard.py" = ["PLR0911"]
+# TODO(owner=yosoyepa, issue=#28): extraer el veredicto por test del walker.
+"tools/wct/introvert/analyzer.py" = ["C901", "PLR0912", "PLR0915"]
+# TODO(owner=yosoyepa, issue=#28): data-driven de los 30 casos del red team.
+"tools/wct/selftest/redteam.py" = ["C901", "PLR0911", "PLR0912"]
 
 [tool.mypy]
 python_version = "3.11"

@@ -32,9 +32,7 @@ def fetch_context(container: AppContainer, principal: Principal) -> dict[str, An
     except Exception:
         return _empty_context_component()
     llm_events = [
-        event
-        for event in events
-        if event.event_type == TraceEventType.llm_called
+        event for event in events if event.event_type == TraceEventType.llm_called
     ]
     samples = [
         utilization
@@ -51,7 +49,9 @@ def fetch_context(container: AppContainer, principal: Principal) -> dict[str, An
     }
 
 
-def fetch_guardrail_metrics(container: AppContainer, principal: Principal) -> dict[str, Any]:
+def fetch_guardrail_metrics(
+    container: AppContainer, principal: Principal
+) -> dict[str, Any]:
     """Aggregate guardrail hit-rate metrics from persisted traces.
 
     Reads ``guardrail.checked`` events through the same public,

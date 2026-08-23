@@ -8,7 +8,9 @@ from personal_assistant.application.ports.calendar import CalendarEventResult
 from personal_assistant.application.ports.scheduler import ScheduledReminder
 
 
-def _ordered_agenda_events(events: list[CalendarEventResult], *, now: datetime) -> list[CalendarEventResult]:
+def _ordered_agenda_events(
+    events: list[CalendarEventResult], *, now: datetime
+) -> list[CalendarEventResult]:
     upcoming = sorted(
         (event for event in events if _is_on_or_after(event.starts_at, now)),
         key=lambda event: (_datetime_sort_value(event.starts_at), event.event_id),
@@ -21,7 +23,9 @@ def _ordered_agenda_events(events: list[CalendarEventResult], *, now: datetime) 
     return [*upcoming, *past]
 
 
-def _ordered_reminder_jobs(jobs: list[ScheduledReminder], *, now: datetime) -> list[ScheduledReminder]:
+def _ordered_reminder_jobs(
+    jobs: list[ScheduledReminder], *, now: datetime
+) -> list[ScheduledReminder]:
     due = sorted(
         (job for job in jobs if _reminder_due(job, now)),
         key=lambda job: (_datetime_sort_value(job.notify_at), job.reminder_id),
@@ -52,7 +56,10 @@ def _is_on_or_before(value: datetime, reference: datetime) -> bool:
 
 def _is_same_day(value: datetime, reference: datetime) -> bool:
     reference_tz = reference.tzinfo or UTC
-    return _aware_datetime(value).astimezone(reference_tz).date() == _aware_datetime(reference).date()
+    return (
+        _aware_datetime(value).astimezone(reference_tz).date()
+        == _aware_datetime(reference).date()
+    )
 
 
 def _datetime_sort_value(value: datetime) -> float:

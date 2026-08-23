@@ -30,14 +30,20 @@ def build_prompt_catalog(prompt_root: Path | None = None) -> StaticPromptCatalog
     return StaticPromptCatalog(templates)
 
 
-def _template_from_entry(root: Path, prompt_id: str, entry: dict[str, Any]) -> PromptTemplate:
+def _template_from_entry(
+    root: Path, prompt_id: str, entry: dict[str, Any]
+) -> PromptTemplate:
     version = str(entry.get("version") or "").strip()
     relative_path = str(entry.get("path") or "").strip()
     raw_variables = entry.get("required_variables", [])
     if not version or not relative_path:
         raise ValueError(f"prompt registry entry is missing version/path: {prompt_id}")
-    if not isinstance(raw_variables, list) or not all(isinstance(item, str) for item in raw_variables):
-        raise ValueError(f"prompt registry variables must be a string list: {prompt_id}")
+    if not isinstance(raw_variables, list) or not all(
+        isinstance(item, str) for item in raw_variables
+    ):
+        raise ValueError(
+            f"prompt registry variables must be a string list: {prompt_id}"
+        )
     template_path = root / relative_path
     return PromptTemplate(
         prompt_id=prompt_id,

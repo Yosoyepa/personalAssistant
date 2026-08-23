@@ -39,7 +39,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except Exception:
         if args.json_output:
-            print(json.dumps({"schemaVersion": 1, "error": "unexpected runner failure"}))
+            print(
+                json.dumps({"schemaVersion": 1, "error": "unexpected runner failure"})
+            )
         else:
             print("INVALID SUITE: unexpected runner failure", file=sys.stderr)
         return 2

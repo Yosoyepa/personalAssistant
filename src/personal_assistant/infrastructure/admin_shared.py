@@ -20,17 +20,23 @@ from personal_assistant.infrastructure.bootstrap import AppContainer
 CONTEXT_UTILIZATION_ATTENTION_THRESHOLD = 0.4
 
 
-def _tenant_outbox_messages(container: AppContainer, tenant_id: str) -> list[OutboxMessage]:
+def _tenant_outbox_messages(
+    container: AppContainer, tenant_id: str
+) -> list[OutboxMessage]:
     principal = local_admin_principal(tenant_id=tenant_id)
     return container.outbox.list_for_tenant(principal)
 
 
-def _tenant_scheduler_jobs(container: AppContainer, tenant_id: str) -> list[ScheduledReminder]:
+def _tenant_scheduler_jobs(
+    container: AppContainer, tenant_id: str
+) -> list[ScheduledReminder]:
     principal = local_admin_principal(tenant_id=tenant_id)
     return container.scheduler.list_for_tenant(principal)
 
 
-def _tenant_calendar_events(container: AppContainer, principal: Principal) -> list[CalendarEventResult]:
+def _tenant_calendar_events(
+    container: AppContainer, principal: Principal
+) -> list[CalendarEventResult]:
     calendar = getattr(container, "calendar", None)
     if calendar is None:
         return []

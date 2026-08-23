@@ -36,12 +36,20 @@ class StaticPromptCatalog:
         template = self._templates.get(prompt_id)
         if template is None:
             raise KeyError(f"unknown prompt: {prompt_id}")
-        missing = [name for name in template.required_variables if name not in variables]
+        missing = [
+            name for name in template.required_variables if name not in variables
+        ]
         if missing:
-            raise KeyError(f"missing prompt variables for {prompt_id}: {', '.join(missing)}")
-        rendered_variables = {key: _format_prompt_value(value) for key, value in variables.items()}
+            raise KeyError(
+                f"missing prompt variables for {prompt_id}: {', '.join(missing)}"
+            )
+        rendered_variables = {
+            key: _format_prompt_value(value) for key, value in variables.items()
+        }
         text = Template(template.template).substitute(rendered_variables).strip()
-        return RenderedPrompt(prompt_id=template.prompt_id, version=template.version, text=text)
+        return RenderedPrompt(
+            prompt_id=template.prompt_id, version=template.version, text=text
+        )
 
 
 class DefaultPromptCatalog(StaticPromptCatalog):
@@ -70,7 +78,9 @@ def _load_prompt_templates(prompt_root: Path) -> dict[str, PromptTemplate]:
     return templates
 
 
-def _load_template_entry(prompt_root: Path, prompt_id: str, entry: object) -> PromptTemplate:
+def _load_template_entry(
+    prompt_root: Path, prompt_id: str, entry: object
+) -> PromptTemplate:
     if not isinstance(entry, dict):
         raise ValueError(f"prompt registry entry must be an object: {prompt_id}")
     version = str(entry.get("version") or "").strip()
@@ -78,8 +88,12 @@ def _load_template_entry(prompt_root: Path, prompt_id: str, entry: object) -> Pr
     raw_variables = entry.get("required_variables", [])
     if not version or not relative_path:
         raise ValueError(f"prompt registry entry is missing version/path: {prompt_id}")
-    if not isinstance(raw_variables, list) or not all(isinstance(item, str) for item in raw_variables):
-        raise ValueError(f"prompt registry variables must be a string list: {prompt_id}")
+    if not isinstance(raw_variables, list) or not all(
+        isinstance(item, str) for item in raw_variables
+    ):
+        raise ValueError(
+            f"prompt registry variables must be a string list: {prompt_id}"
+        )
     template = (prompt_root / relative_path).read_text(encoding="utf-8").strip()
     if not template:
         raise ValueError(f"prompt template is empty: {prompt_id}")

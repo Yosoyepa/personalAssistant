@@ -217,9 +217,7 @@ class _IntentLLM:
         )
 
 
-def _reminder_workflow(
-    *, llm: _ReminderLLM, traces: TraceRecorder
-) -> ReminderWorkflow:
+def _reminder_workflow(*, llm: _ReminderLLM, traces: TraceRecorder) -> ReminderWorkflow:
     calendar = LocalCalendarTool()
     scheduler = ReminderScheduler()
     event_store = InMemoryEventStore()
@@ -252,7 +250,9 @@ def _principal() -> Principal:
     )
 
 
-_LLM_FALLBACK_TEXT = "necesito que quede lo de almorzar con Ana a las tres treinta y tres"
+_LLM_FALLBACK_TEXT = (
+    "necesito que quede lo de almorzar con Ana a las tres treinta y tres"
+)
 
 
 def _llm_fallback_request() -> ReminderWorkflowInput:
@@ -328,9 +328,7 @@ def test_context_selected_trace_records_prompt_size_metrics() -> None:
 
 
 def test_intent_inference_trace_records_token_metrics() -> None:
-    container = build_container(
-        llm=_IntentLLM(), llm_context_window_tokens=1000
-    )
+    container = build_container(llm=_IntentLLM(), llm_context_window_tokens=1000)
     principal = _principal()
 
     container.commands.handle(

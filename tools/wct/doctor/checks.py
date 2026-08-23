@@ -18,7 +18,10 @@ def diagnose(root: Path) -> list[tuple[bool, str]]:
     except Exception as exc:
         return [(False, f"configuración: {exc}")]
     checks.append(
-        (sys.version_info >= (3, 11), f"Python {sys.version.split()[0]} (requiere >=3.11)")
+        (
+            sys.version_info >= (3, 11),
+            f"Python {sys.version.split()[0]} (requiere >=3.11)",
+        )
     )
     checks.append((shutil.which("git") is not None, "git disponible"))
     checks.append((shutil.which("uv") is not None, "uv disponible"))
@@ -37,7 +40,9 @@ def diagnose(root: Path) -> list[tuple[bool, str]]:
                 "SubagentStop",
                 "ConfigChange",
             }
-            checks.append((required <= events, f"hooks cableados ({len(events)} eventos)"))
+            checks.append(
+                (required <= events, f"hooks cableados ({len(events)} eventos)")
+            )
             expected_commands = {
                 "PreToolUse": "wct hook pre-tool-use",
                 "PostToolUse": "wct hook post-tool-use",

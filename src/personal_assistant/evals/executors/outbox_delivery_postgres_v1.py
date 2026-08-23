@@ -109,7 +109,9 @@ def _principal(tenant: str = "tenant-delivery") -> Principal:
     )
 
 
-def _event(index: int, tenant: str, *, event_type: str = "notification.requested") -> CloudEvent:
+def _event(
+    index: int, tenant: str, *, event_type: str = "notification.requested"
+) -> CloudEvent:
     return CloudEvent(
         id=f"event-{index}",
         type=event_type,
@@ -168,7 +170,11 @@ def _seed_dispatch(
                 subject=job.reminder_id,
                 tenant_id=principal.tenant_id,
                 time=NOW,
-                data={"channel": "telegram", "recipient": "eval-chat", "body": f"body-{suffix}"},
+                data={
+                    "channel": "telegram",
+                    "recipient": "eval-chat",
+                    "body": f"body-{suffix}",
+                },
             ),
             idempotency_key=f"outbox-{suffix}",
             message_id=f"message-{suffix}",
@@ -204,7 +210,9 @@ def _summary(
         "operation": case.operation,
         "observation": observation,
         "finalStatus": final_status,
-        "claimedCount": claimed_count if claimed_count is not None else sum(
+        "claimedCount": claimed_count
+        if claimed_count is not None
+        else sum(
             message.dispatch_status is DeliveryStatus.claimed for message in messages
         ),
         "pendingCount": sum(
@@ -239,7 +247,9 @@ def _claim_partition(case: InputModel, db: PostgresEvalDatabase) -> dict[str, ob
         batches = list(pool.map(claim, range(case.workers)))
     ids = [message.id for batch in batches for message in batch]
     messages = seed.list_for_tenant(principal)
-    observation = "skip-locked-disjoint" if len(ids) == len(set(ids)) else "duplicate-claim"
+    observation = (
+        "skip-locked-disjoint" if len(ids) == len(set(ids)) else "duplicate-claim"
+    )
     return _summary(
         case,
         messages,
@@ -284,15 +294,23 @@ def _transition(case: InputModel, db: PostgresEvalDatabase) -> dict[str, object]
     if case.operation == "release":
         store.release(principal, claimed.id, claim_token=token, next_attempt_at=NOW)
     elif case.operation == "claim-failed":
-        store.mark_claim_failed(principal, claimed.id, claim_token=token, error=_error())
+        store.mark_claim_failed(
+            principal, claimed.id, claim_token=token, error=_error()
+        )
     else:
         store.mark_sending(principal, claimed.id, claim_token=token, started_at=NOW)
         if case.operation == "publish":
-            store.mark_published(principal, claimed.id, claim_token=token, published_at=NOW)
+            store.mark_published(
+                # claim_token/published_at son variables del eval, no
+                # credenciales (FP del rewrap en d40ebcd)
+                principal, claimed.id, claim_token=token, published_at=NOW  # gitleaks:allow
+            )
         elif case.operation == "fail":
             store.mark_failed(principal, claimed.id, claim_token=token, error=_error())
         elif case.operation == "uncertain":
-            store.mark_uncertain(principal, claimed.id, claim_token=token, error=_error())
+            store.mark_uncertain(
+                principal, claimed.id, claim_token=token, error=_error()
+            )
         else:
             store.reschedule(
                 principal,
@@ -330,7 +348,10 @@ def _stale_token(case: InputModel, db: PostgresEvalDatabase) -> dict[str, object
             store.release(principal, second.id, claim_token=first.claim_token or "")
         else:
             store.mark_claim_failed(
-                principal, second.id, claim_token=first.claim_token or "", error=_error()
+                principal,
+                second.id,
+                claim_token=first.claim_token or "",
+                error=_error(),
             )
     except AssistantError:
         rejected = True
@@ -419,7 +440,9 @@ def _approval(
     )
 
 
-def _dispatcher(case: InputModel, db: PostgresEvalDatabase, *, crash: bool = False) -> dict[str, object]:
+def _dispatcher(
+    case: InputModel, db: PostgresEvalDatabase, *, crash: bool = False
+) -> dict[str, object]:
     principal = _principal()
     persistence = PostgresPersistence(dsn=db.dsn, schema=db.schema)
     _seed_dispatch(persistence, principal, f"dispatch-{case.variant}")

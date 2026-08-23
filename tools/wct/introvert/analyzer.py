@@ -69,19 +69,28 @@ def analyze(root: Path, paths: list[Path] | None = None) -> dict[str, Any]:
             conditional = False
             raises_assertion = False
             for child in ast.walk(test):
-                if isinstance(child, (ast.Assign, ast.AnnAssign)) and child.value is not None:
+                if (
+                    isinstance(child, (ast.Assign, ast.AnnAssign))
+                    and child.value is not None
+                ):
                     value_names = _names(child.value)
                     grounded = bool(value_names & (sut_aliases | direct_sut | derived))
                     if grounded:
                         calls_sut = True
-                        targets = child.targets if isinstance(child, ast.Assign) else [child.target]
+                        targets = (
+                            child.targets
+                            if isinstance(child, ast.Assign)
+                            else [child.target]
+                        )
                         for target in targets:
                             derived.update(_names(target))
                 elif isinstance(child, ast.Call):
                     call_names = _names(child.func)
                     calls_sut |= bool(call_names & (sut_aliases | direct_sut))
                     name = ast.unparse(child.func)
-                    mock_assertions += int("assert_called" in name or "assert_awaited" in name)
+                    mock_assertions += int(
+                        "assert_called" in name or "assert_awaited" in name
+                    )
                 elif isinstance(child, ast.Assert):
                     assertions.append(child)
                     conditional |= any(
@@ -102,7 +111,10 @@ def analyze(root: Path, paths: list[Path] | None = None) -> dict[str, Any]:
                 verdict = "conditional-assertion" if conditional else "extroverted"
                 reason = "la aserción traza a un valor del SUT"
             elif calls_sut and assertions:
-                verdict, reason = "cloistered", "llama al SUT pero asevera datos no derivados"
+                verdict, reason = (
+                    "cloistered",
+                    "llama al SUT pero asevera datos no derivados",
+                )
             elif calls_sut and mock_assertions and not assertions:
                 verdict, reason = (
                     "introverted",

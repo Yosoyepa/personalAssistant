@@ -180,7 +180,9 @@ def max_tier(*tiers: PermissionTier | str) -> PermissionTier:
     return max((coerce_tier(tier) for tier in tiers), key=lambda tier: tier.rank)
 
 
-def evaluate_permission(principal: Any, request: PermissionRequest) -> PermissionDecision:
+def evaluate_permission(
+    principal: Any, request: PermissionRequest
+) -> PermissionDecision:
     """Evaluate a request against a principal-like object.
 
     The principal is intentionally structural: any object with `permission_tier`
@@ -195,7 +197,9 @@ def evaluate_permission(principal: Any, request: PermissionRequest) -> Permissio
             reason="principal must be derived from verified auth",
         )
 
-    principal_tier = coerce_tier(getattr(principal, "permission_tier", PermissionTier.P0))
+    principal_tier = coerce_tier(
+        getattr(principal, "permission_tier", PermissionTier.P0)
+    )
     if not principal_tier.allows(request.required_tier):
         return PermissionDecision(
             allowed=False,
@@ -224,18 +228,24 @@ def evaluate_permission(principal: Any, request: PermissionRequest) -> Permissio
         None,
     )
     matched_legacy_grant = any(
-        not isinstance(grant, PermissionGrant) and str(grant).strip().lower() == request.permission for grant in grants
+        not isinstance(grant, PermissionGrant)
+        and str(grant).strip().lower() == request.permission
+        for grant in grants
     )
     allowed = matched_grant is not None or matched_legacy_grant
     return PermissionDecision(
         allowed=allowed,
         required_tier=request.required_tier,
         principal_tier=principal_tier,
-        reason="permission grant satisfied" if allowed else "missing permission grant at required tier",
+        reason="permission grant satisfied"
+        if allowed
+        else "missing permission grant at required tier",
     )
 
 
-def require_permission(principal: Any, request: PermissionRequest) -> PermissionDecision:
+def require_permission(
+    principal: Any, request: PermissionRequest
+) -> PermissionDecision:
     """Return a decision or raise AssistantError if permission is denied."""
 
     decision = evaluate_permission(principal, request)
@@ -272,14 +282,20 @@ def require_approval(
     required_tier = coerce_tier(tier)
     decision = require_permission(
         principal,
-        PermissionRequest(action=action, resource=resource, required_tier=required_tier),
+        PermissionRequest(
+            action=action, resource=resource, required_tier=required_tier
+        ),
     )
     if required_tier.rank >= PermissionTier.P3.rank and approval is None:
         raise AssistantError(
             ErrorCode.PERMISSION_DENIED,
             "trusted approval grant required for P3+ action",
             tenant_id=getattr(principal, "tenant_id", None),
-            context={"action": action, "resource": resource, "required_tier": required_tier.value},
+            context={
+                "action": action,
+                "resource": resource,
+                "required_tier": required_tier.value,
+            },
         )
     if required_tier.rank < PermissionTier.P3.rank:
         return decision

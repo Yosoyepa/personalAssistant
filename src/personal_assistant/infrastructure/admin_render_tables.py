@@ -18,12 +18,14 @@ from personal_assistant.infrastructure.admin_shared import (
 
 def _render_error_table(columns: list[str], rows: list[dict[str, Any]]) -> str:
     labels = {column: column.replace("_", " ").title() for column in columns}
-    header = "".join(f'<th scope="col">{escape(labels[column])}</th>' for column in columns)
+    header = "".join(
+        f'<th scope="col">{escape(labels[column])}</th>' for column in columns
+    )
     if not rows:
         body = f'<tr><td colspan="{len(columns)}" class="empty">No rows</td></tr>'
     else:
         body = "\n".join(
-            '<tr data-trace-error-row '
+            "<tr data-trace-error-row "
             f'data-category="{escape(str(row.get("category", "")))}" '
             f'data-run-id="{escape(str(row.get("run_id", "")))}" '
             f'data-event-type="{escape(str(row.get("event_type", "")))}">'

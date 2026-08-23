@@ -188,9 +188,7 @@ def _counts(database: PostgresEvalDatabase, tenant: str) -> RowCounts:
     return RowCounts.model_validate(values)
 
 
-def _install_fault(
-    database: PostgresEvalDatabase, point: str, phase: str
-) -> None:
+def _install_fault(database: PostgresEvalDatabase, point: str, phase: str) -> None:
     psycopg = import_module("psycopg")
     sql = import_module("psycopg.sql")
     specs = {
@@ -349,9 +347,7 @@ def _resume_case(case: InputModel, db: PostgresEvalDatabase) -> dict[str, object
         if _counts(db, principal.tenant_id) == before
         else "state-changed"
     )
-    completed = workflow.run(
-        principal, _request(principal, f"resume-{case.variant}")
-    )
+    completed = workflow.run(principal, _request(principal, f"resume-{case.variant}"))
     replay = workflow.run(principal, _request(principal, f"resume-{case.variant}"))
     identity = (
         "stable-replay-identities"
@@ -380,9 +376,7 @@ def _unknown_commit(case: InputModel, db: PostgresEvalDatabase) -> dict[str, obj
     def factory() -> _CommitThenDisconnect:
         return _CommitThenDisconnect(psycopg.connect(db.dsn), psycopg.OperationalError)
 
-    uncertain = PostgresReminderUnitOfWork(
-        connection_factory=factory, schema=db.schema
-    )
+    uncertain = PostgresReminderUnitOfWork(connection_factory=factory, schema=db.schema)
     request = _request(principal, f"unknown-{case.variant}")
     observation = "none"
     try:
@@ -458,7 +452,9 @@ def _concurrency(case: InputModel, db: PostgresEvalDatabase) -> dict[str, object
         "faultObservation": "serializable-contention-observed",
         "stateAfterFault": "one-logical-effect" if same else "all-effects-isolated",
         "recoveryObservation": "conflicts-are-safe-to-replay",
-        "identityObservation": "stable-replay-identities" if stable else "identity-drift",
+        "identityObservation": "stable-replay-identities"
+        if stable
+        else "identity-drift",
         "finalCounts": counts.model_dump(),
         "contenders": case.attempts,
     }
@@ -496,7 +492,9 @@ def _replay_or_tenant(case: InputModel, db: PostgresEvalDatabase) -> dict[str, o
         "scenario": case.scenario,
         "boundary": case.boundary,
         "faultObservation": "no-injected-fault",
-        "stateAfterFault": "tenant-isolated" if tenants > 1 else "single-committed-effect",
+        "stateAfterFault": "tenant-isolated"
+        if tenants > 1
+        else "single-committed-effect",
         "recoveryObservation": "idempotent-replays-completed",
         "identityObservation": (
             "stable-replay-identities" if stable and last_reused else "identity-drift"

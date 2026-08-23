@@ -46,12 +46,8 @@ def test_reliability_files_are_explicit_and_have_required_distribution() -> None
 
     assert len(atomic) == 50
     assert len(delivery) == 50
-    assert {case.executor for case in atomic} == {
-        "reminder.atomicity.postgres.v1"
-    }
-    assert {case.executor for case in delivery} == {
-        "outbox.delivery.postgres.v1"
-    }
+    assert {case.executor for case in atomic} == {"reminder.atomicity.postgres.v1"}
+    assert {case.executor for case in delivery} == {"outbox.delivery.postgres.v1"}
     assert all(case.executor != "legacy.pytest.v1" for case in reliability)
     assert all("PG16-REAL" in case.contractRefs for case in reliability)
     assert all("passed" not in case.expected for case in reliability)
@@ -83,9 +79,7 @@ def test_missing_dsn_is_a_sanitized_blocking_failure(monkeypatch: object) -> Non
     assert result.passed == 0
     assert result.failed == 50
     assert {
-        error
-        for case_result in result.results
-        for error in case_result.errors
+        error for case_result in result.results for error in case_result.errors
     } == {"executor raised MissingTestPostgresDsnError"}
 
 

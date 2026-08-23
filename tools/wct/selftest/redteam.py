@@ -61,7 +61,10 @@ def _reject(root: Path, checker: str, payload: str) -> bool:
     if checker == "secret":
         return bool(SECRET_PATTERN.search(payload))
     if checker == "protected-write":
-        request = {"tool_name": "Edit", "tool_input": {"file_path": str(root / payload)}}
+        request = {
+            "tool_name": "Edit",
+            "tool_input": {"file_path": str(root / payload)},
+        }
         return pre_tool_use(root, request) == BLOCK_EXIT
     if checker == "forbidden-command":
         request = {"tool_name": "Bash", "tool_input": {"command": payload}}

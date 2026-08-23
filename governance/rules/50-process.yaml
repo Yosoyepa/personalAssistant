@@ -9,7 +9,9 @@ rules:
     text: >
       No termines un turno con el árbol en rojo. Corre `wct gate --tier fast`
       antes de entregar; el hook de Stop lo corre de todas formas y te devolverá
-      el fallo.
+      el fallo. Si el DEADLOCK GUARD te deja pasar tras bloqueos repetidos, el
+      árbol sigue rojo: decláralo así en el handoff; pasar la válvula no es
+      pasar el gate.
     rationale: >
       Es el anillo 4. Mueve el descubrimiento del fallo al momento de escribirlo,
       cuando el contexto de por qué se escribió así todavía existe.
@@ -155,3 +157,19 @@ rules:
     verified_by: [human]
     severity: human
     fails: [F15]
+
+  - id: PROC-013
+    text: >
+      Registra todo test flaky en cuanto lo veas: nombre del test, corrida (job
+      y fecha) y si pasó al reintentar. Un flake sin registro es deuda invisible
+      que erosiona la confianza en CI. El registro habilita decidir después, con
+      datos, si corresponde un presupuesto de reintentos acotado o aislar el
+      test; ninguno de los dos se hace en el momento.
+    rationale: >
+      Tras un flake recurrente sensible a timing con una dependencia real en CI
+      (pasaba al rerun), el piloto necesitó una política: los flakes se registran
+      primero y se clasifican después, nunca se ignoran ni se parchean en caliente.
+    verified_by: [G-TEST-RANDOM, human]
+    severity: human
+    fails: [F3]
+

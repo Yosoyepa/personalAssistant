@@ -22,7 +22,7 @@ def test_pr_tier_extends_commit_and_adds_pr_ci_gates() -> None:
         "G-COV-DIFF",
         "G-REDTEAM",
     }
-    assert len(TIERS["pr"]) == 21
+    assert len(TIERS["pr"]) == 23
 
 
 def test_pr_tier_generates_coverage_before_diff() -> None:

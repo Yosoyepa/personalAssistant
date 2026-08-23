@@ -22,9 +22,7 @@ class _Cursor:
     def __exit__(self, *_args: object) -> None:
         return None
 
-    def execute(
-        self, statement: str, params: tuple[object, ...] | None = None
-    ) -> None:
+    def execute(self, statement: str, params: tuple[object, ...] | None = None) -> None:
         self.connection.statements.append((statement, params))
         if statement.lstrip().startswith("UPDATE"):
             self.rowcount = 1
@@ -91,9 +89,7 @@ def test_dry_run_reports_changes_without_locking_or_writing() -> None:
 def test_confirmed_apply_rewrites_in_place_without_raw_identifiers() -> None:
     connection = _Connection([_legacy_row()])
 
-    result = trace_sanitizer.sanitize_postgres_traces(
-        connection=connection, apply=True
-    )
+    result = trace_sanitizer.sanitize_postgres_traces(connection=connection, apply=True)
 
     assert result.updated == 1
     select, update = connection.statements

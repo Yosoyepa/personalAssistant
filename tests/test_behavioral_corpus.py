@@ -61,7 +61,11 @@ class CorpusLoadingTests(unittest.TestCase):
 
     def valid_corpus(self) -> Path:
         return self.write(
-            {"schemaVersion": 1, "corpusId": "behavioral", "labelFiles": ["intent.v1.json"]},
+            {
+                "schemaVersion": 1,
+                "corpusId": "behavioral",
+                "labelFiles": ["intent.v1.json"],
+            },
             {
                 "intent.v1.json": {
                     "schemaVersion": 1,
@@ -99,7 +103,11 @@ class CorpusLoadingTests(unittest.TestCase):
 
     def test_rejects_absolute_label_file(self) -> None:
         root = self.write(
-            {"schemaVersion": 1, "corpusId": "behavioral", "labelFiles": ["/etc/passwd.json"]},
+            {
+                "schemaVersion": 1,
+                "corpusId": "behavioral",
+                "labelFiles": ["/etc/passwd.json"],
+            },
             {},
         )
         with self.assertRaises(CorpusValidationError):
@@ -130,7 +138,11 @@ class CorpusLoadingTests(unittest.TestCase):
 
     def test_rejects_duplicate_text_differing_only_by_case_and_padding(self) -> None:
         root = self.write(
-            {"schemaVersion": 1, "corpusId": "behavioral", "labelFiles": ["intent.v1.json"]},
+            {
+                "schemaVersion": 1,
+                "corpusId": "behavioral",
+                "labelFiles": ["intent.v1.json"],
+            },
             {
                 "intent.v1.json": {
                     "schemaVersion": 1,
@@ -147,7 +159,11 @@ class CorpusLoadingTests(unittest.TestCase):
 
     def test_rejects_corpus_without_holdout(self) -> None:
         root = self.write(
-            {"schemaVersion": 1, "corpusId": "behavioral", "labelFiles": ["intent.v1.json"]},
+            {
+                "schemaVersion": 1,
+                "corpusId": "behavioral",
+                "labelFiles": ["intent.v1.json"],
+            },
             {
                 "intent.v1.json": {
                     "schemaVersion": 1,
@@ -161,7 +177,11 @@ class CorpusLoadingTests(unittest.TestCase):
 
     def test_rejects_unknown_field(self) -> None:
         root = self.write(
-            {"schemaVersion": 1, "corpusId": "behavioral", "labelFiles": ["intent.v1.json"]},
+            {
+                "schemaVersion": 1,
+                "corpusId": "behavioral",
+                "labelFiles": ["intent.v1.json"],
+            },
             {
                 "intent.v1.json": {
                     "schemaVersion": 1,
@@ -227,10 +247,14 @@ class ShippedCorpusTests(unittest.TestCase):
         cls.corpus = load_corpus(SHIPPED_CORPUS)
 
     def intent_labels(self) -> tuple[IntentLabel, ...]:
-        return tuple(label for label in self.corpus.labels if label.id.startswith("ic-"))
+        return tuple(
+            label for label in self.corpus.labels if label.id.startswith("ic-")
+        )
 
     def extraction_labels(self) -> tuple[IntentLabel, ...]:
-        return tuple(label for label in self.corpus.labels if label.id.startswith("re-"))
+        return tuple(
+            label for label in self.corpus.labels if label.id.startswith("re-")
+        )
 
     def test_meets_the_scorecard_minimum_of_one_hundred_labels(self) -> None:
         # Row 11 of the readiness scorecard asks for >=100 human labels. The
@@ -266,9 +290,7 @@ class ShippedCorpusTests(unittest.TestCase):
     def test_ambiguous_labels_are_never_marked_acceptable(self) -> None:
         # Rubric section 4, rule 5: no referent in a single-shot system means
         # the runtime must not act. Flipping one of these would inflate TPR.
-        ambiguous = [
-            label for label in self.corpus.labels if "ambiguous" in label.tags
-        ]
+        ambiguous = [label for label in self.corpus.labels if "ambiguous" in label.tags]
         self.assertGreater(len(ambiguous), 0)
         for label in ambiguous:
             with self.subTest(label=label.id):

@@ -127,6 +127,12 @@ Profile: `strict`. Run `uv run wct gate --tier fast` before handoff.
 - **STYLE-010** — Docstring en toda función y clase pública, consistente con la firma (parámetros, retorno, excepciones). La cobertura de docstrings es un ratchet.
   Verified by: `G-DOC`.
 
+- **STYLE-011** — Ningún archivo fuente pasa de 500 líneas de código (sin blancos ni comentarios). La deuda existente vive en governance/baselines/file-size.json y solo puede bajar; un archivo NUEVO sobre el límite bloquea siempre. Tests y código generado quedan fuera: sus tablas son matrices de cobertura (MIN-008).
+  Verified by: `G-SIZE`.
+
+- **STYLE-012** — Complejidad cognitiva ≤ 15 por función en src/. La anidación profunda que la CC ciclomática perdona — una función con CC 8 y cuatro niveles de if anidados pasa STYLE-004 — aquí cuesta: cada nivel de profundidad encarece el siguiente.
+  Verified by: `G-COGNITIVE`.
+
 ## Seguridad y cadena de suministro
 
 - **SEC-001** — Nunca escribas credenciales, tokens, claves privadas ni cadenas de conexión en el código, ni siquiera como valor de ejemplo o placeholder realista. Usa variables de entorno leídas en la capa de entrypoints.
@@ -155,7 +161,7 @@ Profile: `strict`. Run `uv run wct gate --tier fast` before handoff.
 
 ## Proceso, entrega y roles
 
-- **PROC-001** — No termines un turno con el árbol en rojo. Corre `wct gate --tier fast` antes de entregar; el hook de Stop lo corre de todas formas y te devolverá el fallo.
+- **PROC-001** — No termines un turno con el árbol en rojo. Corre `wct gate --tier fast` antes de entregar; el hook de Stop lo corre de todas formas y te devolverá el fallo. Si el DEADLOCK GUARD te deja pasar tras bloqueos repetidos, el árbol sigue rojo: decláralo así en el handoff; pasar la válvula no es pasar el gate.
   Verified by: `G-LINT, G-TYPE, G-TEST-FAST`.
 
 - **PROC-002** — Trabaja en incrementos pequeños y revisables. Prefiere el diseño más simple que soporte el comportamiento actual y deje opciones claras para el siguiente paso.
@@ -190,3 +196,6 @@ Profile: `strict`. Run `uv run wct gate --tier fast` before handoff.
 
 - **PROC-012** — Reporta el resultado real. Si un gate falló, dilo con su salida. Si saltaste un paso, dilo. No describas como verificado lo que no corriste.
   Verified by: `human`.
+
+- **PROC-013** — Registra todo test flaky en cuanto lo veas: nombre del test, corrida (job y fecha) y si pasó al reintentar. Un flake sin registro es deuda invisible que erosiona la confianza en CI. El registro habilita decidir después, con datos, si corresponde un presupuesto de reintentos acotado o aislar el test; ninguno de los dos se hace en el momento.
+  Verified by: `G-TEST-RANDOM, human`.

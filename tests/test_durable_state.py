@@ -11,7 +11,11 @@ from personal_assistant.domain.common.permissions import PermissionTier
 
 class DurableStateTests(unittest.TestCase):
     def test_terminal_workflow_state_is_immutable(self) -> None:
-        principal = Principal.for_test(principal_id="user-1", tenant_id="tenant-a", permission_tier=PermissionTier.P2)
+        principal = Principal.for_test(
+            principal_id="user-1",
+            tenant_id="tenant-a",
+            permission_tier=PermissionTier.P2,
+        )
         store = InMemoryWorkflowStateStore()
         completed = WorkflowState(
             tenant_id="tenant-a",
@@ -21,7 +25,9 @@ class DurableStateTests(unittest.TestCase):
             idempotency_key="same",
             data={"result": "done"},
         )
-        regressed = completed.model_copy(update={"status": WorkflowStatus.running, "step": "retry"})
+        regressed = completed.model_copy(
+            update={"status": WorkflowStatus.running, "step": "retry"}
+        )
         store.upsert(principal, completed)
 
         with self.assertRaises(AssistantError) as ctx:
@@ -32,4 +38,3 @@ class DurableStateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

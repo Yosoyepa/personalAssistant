@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 RUNBOOK_DIR = ROOT / "docs" / "runbook"
 REMOTION_PACKAGE = ROOT / "media" / "remotion" / "package.json"
-REMOTION_VIDEO = ROOT / "media" / "remotion" / "out" / "personal-assistant-architecture.mp4"
+REMOTION_VIDEO = (
+    ROOT / "media" / "remotion" / "out" / "personal-assistant-architecture.mp4"
+)
 
 EXCLUDED_DIRS = {
     ".agents",
@@ -94,7 +96,11 @@ def _git_env() -> dict[str, str]:
     such as ``git ls-files`` needs none of that config, so we strip it to keep
     the test hermetic regardless of the ambient shell.
     """
-    return {key: value for key, value in os.environ.items() if not key.startswith("GIT_CONFIG")}
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("GIT_CONFIG")
+    }
 
 
 def _tracked_paths() -> set[str]:
@@ -124,7 +130,16 @@ def _text_files() -> list[Path]:
 def _looks_like_secret_name(name: str) -> bool:
     return (
         name in {"API_KEY", "PASSWORD", "PRIVATE_KEY", "SECRET", "SECRET_KEY", "TOKEN"}
-        or name.endswith(("_API_KEY", "_PASSWORD", "_PRIVATE_KEY", "_SECRET", "_SECRET_KEY", "_TOKEN"))
+        or name.endswith(
+            (
+                "_API_KEY",
+                "_PASSWORD",
+                "_PRIVATE_KEY",
+                "_SECRET",
+                "_SECRET_KEY",
+                "_TOKEN",
+            )
+        )
         or "API_KEY" in name
         or "PRIVATE_KEY" in name
     )
@@ -136,7 +151,9 @@ class PublicArtifactVerificationTest(unittest.TestCase):
         runbooks = sorted(RUNBOOK_DIR.glob("*.md"))
 
         self.assertTrue(runbooks, "expected at least one runbook under docs/runbook/")
-        missing_links = [_relative(path) for path in runbooks if _relative(path) not in readme_text]
+        missing_links = [
+            _relative(path) for path in runbooks if _relative(path) not in readme_text
+        ]
 
         self.assertEqual(
             [],
@@ -172,15 +189,22 @@ class PublicArtifactVerificationTest(unittest.TestCase):
         linkedin_posts = sorted(
             path
             for path in _text_files()
-            if "linkedin" in path.name.lower() and path.suffix.lower() in {".md", ".txt"}
+            if "linkedin" in path.name.lower()
+            and path.suffix.lower() in {".md", ".txt"}
         )
 
         self.assertTrue(
             linkedin_posts,
             "expected a LinkedIn post artifact with 'linkedin' in the filename",
         )
-        empty_posts = [_relative(path) for path in linkedin_posts if not path.read_text(encoding="utf-8").strip()]
-        self.assertEqual([], empty_posts, f"LinkedIn post artifacts cannot be empty: {empty_posts}")
+        empty_posts = [
+            _relative(path)
+            for path in linkedin_posts
+            if not path.read_text(encoding="utf-8").strip()
+        ]
+        self.assertEqual(
+            [], empty_posts, f"LinkedIn post artifacts cannot be empty: {empty_posts}"
+        )
 
     def test_remotion_package_has_scripts(self) -> None:
         self.assertTrue(
@@ -191,7 +215,9 @@ class PublicArtifactVerificationTest(unittest.TestCase):
         package_data = json.loads(REMOTION_PACKAGE.read_text(encoding="utf-8"))
         scripts = package_data.get("scripts")
 
-        self.assertIsInstance(scripts, dict, "Remotion package.json must define a scripts object")
+        self.assertIsInstance(
+            scripts, dict, "Remotion package.json must define a scripts object"
+        )
         self.assertTrue(scripts, "Remotion package.json scripts object cannot be empty")
         self.assertTrue(
             any("remotion" in str(command).lower() for command in scripts.values()),
@@ -233,9 +259,13 @@ class PublicArtifactVerificationTest(unittest.TestCase):
                     or normalized.endswith("_here")
                 ):
                     continue
-                findings.append(f"{_relative(path)} has a non-placeholder secret assignment")
+                findings.append(
+                    f"{_relative(path)} has a non-placeholder secret assignment"
+                )
 
-        self.assertEqual([], findings, "Potential secrets found in public/versionable files")
+        self.assertEqual(
+            [], findings, "Potential secrets found in public/versionable files"
+        )
 
     def test_tracked_paths_strips_ambient_git_config_from_subprocess(self) -> None:
         """Regression: ambient GIT_CONFIG_* pairs must not reach git plumbing.
@@ -245,7 +275,9 @@ class PublicArtifactVerificationTest(unittest.TestCase):
         empty-valued entries from the child environment and git aborts with
         exit 128. _tracked_paths must pass a sanitized env instead.
         """
-        completed = subprocess.CompletedProcess(args=["git", "ls-files"], returncode=0, stdout="")
+        completed = subprocess.CompletedProcess(
+            args=["git", "ls-files"], returncode=0, stdout=""
+        )
 
         with (
             patch.dict(

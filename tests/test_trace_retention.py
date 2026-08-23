@@ -32,9 +32,7 @@ class _Cursor:
     def __exit__(self, *_args: object) -> None:
         return None
 
-    def execute(
-        self, statement: str, params: tuple[object, ...] | None = None
-    ) -> None:
+    def execute(self, statement: str, params: tuple[object, ...] | None = None) -> None:
         self.connection.statements.append((statement, params))
         if self.connection.error is not None:
             raise self.connection.error
@@ -126,7 +124,8 @@ def test_apply_deletes_with_the_counted_cutoff() -> None:
 def test_retention_days_out_of_range_are_rejected(days: object) -> None:
     with pytest.raises(trace_retention.TraceRetentionError):
         trace_retention.prune_postgres_traces(
-            connection=_Connection(), retention_days=days  # type: ignore[arg-type]  # reason: parametrize pasa valores fuera de rango y de tipo a propósito
+            connection=_Connection(),
+            retention_days=days,  # type: ignore[arg-type]  # reason: parametrize pasa valores fuera de rango y de tipo a propósito
         )
 
 
@@ -197,8 +196,7 @@ def test_transaction_failure_rolls_back_and_stays_generic() -> None:
         trace_retention.prune_postgres_traces(connection=connection)
 
     assert (
-        str(excinfo.value)
-        == "trace retention pruning failed; transaction rolled back"
+        str(excinfo.value) == "trace retention pruning failed; transaction rolled back"
     )
     assert connection.transaction_error is RuntimeError
     assert "sensitive driver internals" not in str(excinfo.value)
@@ -236,9 +234,7 @@ def test_unrelated_module_error_propagates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def _fake_import_module(name: str, package: str | None = None) -> Any:
-        raise ModuleNotFoundError(
-            "No module named 'psycopg_pool'", name="psycopg_pool"
-        )
+        raise ModuleNotFoundError("No module named 'psycopg_pool'", name="psycopg_pool")
 
     monkeypatch.setattr(importlib, "import_module", _fake_import_module)
 
@@ -260,9 +256,7 @@ def test_open_connection_requires_autocommit() -> None:
     connection = _Connection()
     connection.autocommit = False
 
-    with pytest.raises(
-        trace_retention.TraceRetentionError, match="autocommit"
-    ):
+    with pytest.raises(trace_retention.TraceRetentionError, match="autocommit"):
         trace_retention.prune_postgres_traces(connection=connection)
 
 
@@ -420,8 +414,7 @@ def _table_counts(sandbox: PostgresSandbox) -> dict[str, int]:
     counts: dict[str, int] = {}
     with psycopg.connect(sandbox.dsn, autocommit=True) as connection:
         tables = connection.execute(
-            "SELECT table_name FROM information_schema.tables "
-            "WHERE table_schema = %s",
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = %s",
             (sandbox.schema,),
         ).fetchall()
         for (table_name,) in tables:

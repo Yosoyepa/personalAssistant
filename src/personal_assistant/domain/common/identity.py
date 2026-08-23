@@ -52,7 +52,12 @@ class Principal(DomainModel):
         if not isinstance(data, Mapping):
             return data
         values = dict(data)
-        identity = values.get("principal_id") or values.get("actor_id") or values.get("sub") or values.get("subject")
+        identity = (
+            values.get("principal_id")
+            or values.get("actor_id")
+            or values.get("sub")
+            or values.get("subject")
+        )
         if identity and "principal_id" not in values:
             values["principal_id"] = identity
         if identity and "auth_subject" not in values:

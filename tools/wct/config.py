@@ -20,7 +20,9 @@ def find_root(start: Path | None = None) -> Path:
     for candidate in (current, *current.parents):
         if (candidate / "governance" / "policy.yaml").is_file():
             return candidate
-    raise ConfigError("no se encontró governance/policy.yaml en este directorio ni sus padres")
+    raise ConfigError(
+        "no se encontró governance/policy.yaml en este directorio ni sus padres"
+    )
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -33,7 +35,9 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return value
 
 
-def load_config(root: Path | None = None) -> tuple[Path, dict[str, Any], dict[str, Any]]:
+def load_config(
+    root: Path | None = None,
+) -> tuple[Path, dict[str, Any], dict[str, Any]]:
     project = find_root(root)
     policy = load_yaml(project / "governance" / "policy.yaml")
     thresholds = load_yaml(project / "governance" / "thresholds.yaml")

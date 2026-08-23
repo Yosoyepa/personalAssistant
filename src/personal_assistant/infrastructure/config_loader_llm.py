@@ -42,8 +42,7 @@ def _load_llm_kwargs(file_values: dict[str, str]) -> dict[str, Any]:
             or _optional_env("ANTHROPIC_BASE_URL", file_values)
             or (
                 DEFAULT_MINIMAX_BASE_URL
-                if llm_provider
-                in {"minimax", "minimax_anthropic", "minimax-anthropic"}
+                if llm_provider in {"minimax", "minimax_anthropic", "minimax-anthropic"}
                 else None
             )
         ),
@@ -54,14 +53,11 @@ def _load_llm_kwargs(file_values: dict[str, str]) -> dict[str, Any]:
             or _optional_env("ANTHROPIC_MODEL", file_values)
             or (
                 DEFAULT_MINIMAX_MODEL
-                if llm_provider
-                in {"minimax", "minimax_anthropic", "minimax-anthropic"}
+                if llm_provider in {"minimax", "minimax_anthropic", "minimax-anthropic"}
                 else None
             )
         ),
-        "llm_auth_header": _env(
-            "LLM_AUTH_HEADER", file_values, "x-api-key"
-        ).strip()
+        "llm_auth_header": _env("LLM_AUTH_HEADER", file_values, "x-api-key").strip()
         or "x-api-key",
         "llm_anthropic_version": _env(
             "LLM_ANTHROPIC_VERSION", file_values, "2023-06-01"

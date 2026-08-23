@@ -133,3 +133,33 @@
 - Approved by: Yosoyepa
 - Reason: https://github.com/Yosoyepa/personalAssistant/pull/86
 - Commit: 5a18046e9dc183b156e774d4afc123f48d66f8a2
+
+## 2026-08-23T19:57:20.652081+00:00
+
+- Approved by: yosoyepa
+- Reason: Integrate WCT 0.3.0 harness - issue #28
+- Commit: e12f2c3bca78c460e9249c75ea56e81536b10672
+
+## 2026-08-23T19:58:05.988626+00:00
+
+- Approved by: yosoyepa
+- Reason: Integrate WCT 0.3.0 harness - issue #28
+- Commit: e12f2c3bca78c460e9249c75ea56e81536b10672
+
+## 2026-08-23T20:03:31.005010+00:00
+
+- Approved by: yosoyepa
+- Reason: Integrate WCT 0.3.0 harness - issue #28
+- Commit: e12f2c3bca78c460e9249c75ea56e81536b10672
+
+## 2026-08-23T20:04:18.939901+00:00
+
+- Approved by: yosoyepa
+- Reason: Integrate WCT 0.3.0 harness - issue #28
+- Commit: e12f2c3bca78c460e9249c75ea56e81536b10672
+
+## 2026-08-23T20:52:59.665833+00:00
+
+- Approved by: yosoyepa
+- Reason: aprobado en PR #88: pythonpath fix (4f6f294) + wct 0.4.0 anti-deadlock (dc75800)
+- Commit: 13107deeef2b6d6c52951af648338e7a04743b69

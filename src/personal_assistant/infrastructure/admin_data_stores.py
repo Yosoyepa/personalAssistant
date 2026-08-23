@@ -43,7 +43,9 @@ def fetch_traces(
         "run_count": len({event.run_id for event in events}),
         "counts": dict(Counter(event.event_type.value for event in events)),
         "error_count": len(error_events),
-        "error_category_counts": dict(Counter(_trace_error_category(event) for event in error_events)),
+        "error_category_counts": dict(
+            Counter(_trace_error_category(event) for event in error_events)
+        ),
         "error_runs": _trace_error_runs(error_events, limit=safe_limit),
         "items": items,
     }
@@ -65,7 +67,9 @@ def fetch_outbox(
     }
 
 
-def fetch_delivery_counts(container: AppContainer, principal: Principal) -> dict[str, int]:
+def fetch_delivery_counts(
+    container: AppContainer, principal: Principal
+) -> dict[str, int]:
     """Return only the closed delivery-state metric set, never row metadata."""
 
     observed = Counter(
@@ -75,10 +79,7 @@ def fetch_delivery_counts(container: AppContainer, principal: Principal) -> dict
             principal.tenant_id,
         )
     )
-    return {
-        status.value: int(observed.get(status.value, 0))
-        for status in OutboxStatus
-    }
+    return {status.value: int(observed.get(status.value, 0)) for status in OutboxStatus}
 
 
 def fetch_events(
@@ -109,7 +110,9 @@ def fetch_states(
     return {
         "total": len(states),
         "counts": dict(Counter(state.status.value for state in states)),
-        "items": [_workflow_state_item(state) for state in states[: clamp_limit(limit)]],
+        "items": [
+            _workflow_state_item(state) for state in states[: clamp_limit(limit)]
+        ],
     }
 
 

@@ -126,7 +126,9 @@ class ReplayTests(unittest.TestCase):
         path = self.recorded_cassette_path()
         provider = ReplayLLMProvider(load_cassette(path))
         with self.assertRaises(CassetteError) as caught:
-            provider.complete(_request("un prompt no grabado"), budget=TokenBudget(limit=1_000))
+            provider.complete(
+                _request("un prompt no grabado"), budget=TokenBudget(limit=1_000)
+            )
         self.assertIn("re-record", str(caught.exception))
 
     def test_replay_is_byte_stable_across_writes(self) -> None:

@@ -53,7 +53,9 @@ def _read_json(path: Path) -> object:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise SuiteValidationError(f"cannot read valid JSON from {path}: {exc}") from exc
+        raise SuiteValidationError(
+            f"cannot read valid JSON from {path}: {exc}"
+        ) from exc
 
 
 def _canonical_text_digest(content: bytes) -> str:
@@ -79,11 +81,15 @@ def _validate_legacy(manifest: SuiteManifest, suite_dir: Path) -> None:
         raise SuiteValidationError(
             f"legacy source hash mismatch: expected {legacy.sha256}, got {digest}"
         )
-    if not isinstance(payload, list) or any(not isinstance(item, dict) for item in payload):
+    if not isinstance(payload, list) or any(
+        not isinstance(item, dict) for item in payload
+    ):
         raise SuiteValidationError("legacy source must be a JSON array of objects")
     ids = [item.get("id") for item in payload]
     if ids != legacy.ids:
-        raise SuiteValidationError("legacy source IDs differ from the migration inventory")
+        raise SuiteValidationError(
+            "legacy source IDs differ from the migration inventory"
+        )
 
 
 def load_suite(suite_dir: Path) -> tuple[SuiteManifest, tuple[EvalCase, ...]]:
@@ -112,7 +118,9 @@ def load_suite(suite_dir: Path) -> tuple[SuiteManifest, tuple[EvalCase, ...]]:
     ids = [case.id for case in cases]
     duplicates = sorted({case_id for case_id in ids if ids.count(case_id) > 1})
     if duplicates:
-        raise SuiteValidationError(f"duplicate case ids across suite: {', '.join(duplicates)}")
+        raise SuiteValidationError(
+            f"duplicate case ids across suite: {', '.join(duplicates)}"
+        )
     retired_ids = {case.id for case in manifest.retiredLegacyCases}
     if retired_ids.intersection(ids):
         raise SuiteValidationError("retired legacy cases cannot also be active")
@@ -120,7 +128,9 @@ def load_suite(suite_dir: Path) -> tuple[SuiteManifest, tuple[EvalCase, ...]]:
         manifest.legacySource is None
         or not retired_ids.issubset(manifest.legacySource.ids)
     ):
-        raise SuiteValidationError("retired legacy cases must exist in legacySource.ids")
+        raise SuiteValidationError(
+            "retired legacy cases must exist in legacySource.ids"
+        )
     if manifest.legacySource is not None:
         legacy_ids = set(manifest.legacySource.ids)
         accounted_legacy_ids = legacy_ids.intersection(ids) | retired_ids
@@ -157,7 +167,9 @@ def _executor_module(case: EvalCase):
                 f"executor {case.executor!r} schemas must be strict and forbid extras"
             )
     if not callable(module.execute):
-        raise SuiteValidationError(f"executor {case.executor!r} execute is not callable")
+        raise SuiteValidationError(
+            f"executor {case.executor!r} execute is not callable"
+        )
     return module
 
 

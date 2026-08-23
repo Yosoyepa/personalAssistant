@@ -88,7 +88,9 @@ class AnthropicCompatibleLLMProvider:
 
     def complete(self, request: LLMRequest, *, budget: TokenBudget) -> LLMResult:
         if not budget.can_spend(request.max_tokens):
-            raise AssistantError(ErrorCode.TOKEN_BUDGET_EXCEEDED, "LLM token budget exceeded")
+            raise AssistantError(
+                ErrorCode.TOKEN_BUDGET_EXCEEDED, "LLM token budget exceeded"
+            )
         system_prompt = self._prompt_catalog.render(
             LLM_JSON_SYSTEM_PROMPT_ID,
             {"schema_name": request.schema_name},
@@ -126,7 +128,9 @@ class AnthropicCompatibleLLMProvider:
             ) from exc
         decoded = json.loads(raw.decode("utf-8"))
         if not isinstance(decoded, Mapping):
-            raise AssistantError(ErrorCode.INTERNAL_ERROR, "LLM provider returned invalid response")
+            raise AssistantError(
+                ErrorCode.INTERNAL_ERROR, "LLM provider returned invalid response"
+            )
 
         text = _extract_text(decoded)
         data = _parse_json_object(text)

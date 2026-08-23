@@ -486,7 +486,9 @@ def _sanitize_container(value: object, *, key: str, depth: int, seen: set[int]) 
 
 
 def _sanitize_identifier_value(value: object, *, force_opaque: bool = False) -> Any:
-    sanitize = opaque_trace_identifier if force_opaque else _safe_trace_metadata_identifier
+    sanitize = (
+        opaque_trace_identifier if force_opaque else _safe_trace_metadata_identifier
+    )
     if isinstance(value, (list, tuple)):
         return [sanitize(item) for item in value[:_MAX_ITEMS]]
     return sanitize(value)

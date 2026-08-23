@@ -55,7 +55,13 @@ class ToolPort(Protocol):
     def definition(self) -> ToolDefinition:
         """Describe the tool contract, side effects, schemas, and tier."""
 
-    def execute(self, tool_call: ToolCall, *, principal: Principal, approval: ApprovalGrant | None = None) -> ToolResult:
+    def execute(
+        self,
+        tool_call: ToolCall,
+        *,
+        principal: Principal,
+        approval: ApprovalGrant | None = None,
+    ) -> ToolResult:
         """Execute an allowlisted tool call."""
 
 
@@ -87,7 +93,9 @@ class MemoryPort(Protocol):
 
 
 class ChannelAdapter(Protocol):
-    def send_text(self, recipient: str, text: str, *, idempotency_key: str) -> ToolResult:
+    def send_text(
+        self, recipient: str, text: str, *, idempotency_key: str
+    ) -> ToolResult:
         """Send text through a channel adapter after policy approval."""
 
     def request_approval(self, request: ApprovalRequest) -> ApprovalRequest:
@@ -98,7 +106,9 @@ class ChannelAdapter(Protocol):
 
 
 class AgentRuntimePort(Protocol):
-    def run(self, task: str, *, principal: Principal, budget: TokenBudget) -> AgentResult:
+    def run(
+        self, task: str, *, principal: Principal, budget: TokenBudget
+    ) -> AgentResult:
         """Run a bounded assistant task."""
 
     def request_approval(self, request: ApprovalRequest) -> ApprovalRequest:

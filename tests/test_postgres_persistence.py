@@ -630,15 +630,13 @@ class PostgresPersistenceTests(unittest.TestCase):
             fetchall_results=[[{"payload": legacy_payload}]]
         )
 
-        [restored] = postgres.PostgresTraceRecorder(
-            connection=connection
-        ).list_for_run(principal, raw_run_id)
+        [restored] = postgres.PostgresTraceRecorder(connection=connection).list_for_run(
+            principal, raw_run_id
+        )
 
         select_sql, select_params = connection.statements[0]
         self.assertIn("run_id IN (%s, %s)", " ".join(select_sql.split()))
-        self.assertEqual(
-            select_params, (principal.tenant_id, safe_run_id, raw_run_id)
-        )
+        self.assertEqual(select_params, (principal.tenant_id, safe_run_id, raw_run_id))
         self.assertEqual(restored.run_id, safe_run_id)
         self.assertNotIn(raw_run_id, restored.model_dump_json())
 

@@ -45,7 +45,15 @@ def render_dashboard_html(snapshot: dict[str, Any]) -> str:
             _render_table_section(
                 "traces",
                 "Traces",
-                ["timestamp", "run_id", "event_type", "agent_id", "tool_call", "validation", "error"],
+                [
+                    "timestamp",
+                    "run_id",
+                    "event_type",
+                    "agent_id",
+                    "tool_call",
+                    "validation",
+                    "error",
+                ],
                 snapshot["traces"]["items"],
             ),
             _render_context(snapshot["context"]),
@@ -53,7 +61,16 @@ def render_dashboard_html(snapshot: dict[str, Any]) -> str:
             _render_table_section(
                 "scheduler",
                 "Scheduler",
-                ["notify_at", "reminder_id", "status", "due", "channel", "recipient", "body_preview", "idempotency_key"],
+                [
+                    "notify_at",
+                    "reminder_id",
+                    "status",
+                    "due",
+                    "channel",
+                    "recipient",
+                    "body_preview",
+                    "idempotency_key",
+                ],
                 snapshot["scheduler"]["items"],
             ),
             _render_table_section(
@@ -65,7 +82,15 @@ def render_dashboard_html(snapshot: dict[str, Any]) -> str:
             _render_table_section(
                 "states",
                 "States",
-                ["updated_at", "workflow_id", "workflow_type", "status", "step", "idempotency_key", "data"],
+                [
+                    "updated_at",
+                    "workflow_id",
+                    "workflow_type",
+                    "status",
+                    "step",
+                    "idempotency_key",
+                    "data",
+                ],
                 snapshot["states"]["items"],
             ),
             _render_table_section(

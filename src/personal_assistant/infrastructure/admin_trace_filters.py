@@ -17,7 +17,11 @@ from personal_assistant.infrastructure.admin_trace_categories import (
 
 
 def _trace_error_events(events: list[TraceEvent]) -> list[TraceEvent]:
-    return [event for event in events if event.error or event.event_type == TraceEventType.agent_failed]
+    return [
+        event
+        for event in events
+        if event.error or event.event_type == TraceEventType.agent_failed
+    ]
 
 
 def _filter_trace_errors(
@@ -33,9 +37,15 @@ def _filter_trace_errors(
     return [
         event
         for event in events
-        if (normalized_category is None or _trace_error_category(event) == normalized_category)
+        if (
+            normalized_category is None
+            or _trace_error_category(event) == normalized_category
+        )
         and (normalized_run_id is None or event.run_id == normalized_run_id)
-        and (normalized_event_type is None or event.event_type.value == normalized_event_type)
+        and (
+            normalized_event_type is None
+            or event.event_type.value == normalized_event_type
+        )
     ]
 
 
@@ -46,7 +56,9 @@ def _trace_error_runs(events: list[TraceEvent], *, limit: int) -> list[dict[str,
 
     rows: list[dict[str, Any]] = []
     for run_id, run_events in grouped.items():
-        sorted_events = sorted(run_events, key=lambda event: event.timestamp, reverse=True)
+        sorted_events = sorted(
+            run_events, key=lambda event: event.timestamp, reverse=True
+        )
         latest = sorted_events[0]
         rows.append(
             {
@@ -54,8 +66,12 @@ def _trace_error_runs(events: list[TraceEvent], *, limit: int) -> list[dict[str,
                 "first_at": _iso(sorted_events[-1].timestamp),
                 "run_id": run_id,
                 "count": len(sorted_events),
-                "categories": dict(Counter(_trace_error_category(event) for event in sorted_events)),
-                "event_types": dict(Counter(event.event_type.value for event in sorted_events)),
+                "categories": dict(
+                    Counter(_trace_error_category(event) for event in sorted_events)
+                ),
+                "event_types": dict(
+                    Counter(event.event_type.value for event in sorted_events)
+                ),
                 "last_message": _trace_error_message(latest),
                 "trace_ids": [event.trace_id for event in sorted_events],
             }
@@ -79,7 +95,10 @@ def _error_item_matches_filters(
     return (
         (normalized_category is None or item.get("category") == normalized_category)
         and (normalized_run_id is None or item.get("run_id") == normalized_run_id)
-        and (normalized_event_type is None or item.get("event_type") == normalized_event_type)
+        and (
+            normalized_event_type is None
+            or item.get("event_type") == normalized_event_type
+        )
         and (normalized_source is None or item.get("source") == normalized_source)
     )
 
@@ -132,7 +151,9 @@ def _trace_error_message(event: TraceEvent) -> str:
         if value:
             return _preview(value, length=240)
     if event.error:
-        return _preview(json.dumps(event.error, default=str, sort_keys=True), length=240)
+        return _preview(
+            json.dumps(event.error, default=str, sort_keys=True), length=240
+        )
     return ""
 
 

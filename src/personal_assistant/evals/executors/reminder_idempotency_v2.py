@@ -53,7 +53,9 @@ class InputModel(BaseModel):
                 self.first.tenantId != self.second.tenantId
                 or self.first.principalId != self.second.principalId
             ):
-                raise ValueError("http evals require one authenticated tenant and actor")
+                raise ValueError(
+                    "http evals require one authenticated tenant and actor"
+                )
         if self.transport == "telegram":
             for event in (self.first, self.second):
                 if (
@@ -63,7 +65,9 @@ class InputModel(BaseModel):
                     or not event.recipient.isdecimal()
                     or not event.sourceEventId.removeprefix("event-").isdecimal()
                 ):
-                    raise ValueError("telegram evals require numeric Telegram identities")
+                    raise ValueError(
+                        "telegram evals require numeric Telegram identities"
+                    )
         return self
 
 
@@ -119,7 +123,9 @@ def _state(claim: ReminderIdempotency, *, workflow_id: str) -> WorkflowState:
     )
 
 
-def _store_result(first: ReminderIdempotency, second: ReminderIdempotency) -> dict[str, object]:
+def _store_result(
+    first: ReminderIdempotency, second: ReminderIdempotency
+) -> dict[str, object]:
     store = InMemoryWorkflowStateStore()
     first_principal = Principal.for_test(
         principal_id=first.identity.principal_id, tenant_id=first.identity.tenant_id
@@ -184,8 +190,12 @@ def _http_result(first: EventModel, second: EventModel) -> dict[str, object]:
     with TestClient(
         create_app(container, settings=settings), client=("127.0.0.1", 50000)
     ) as client:
-        first_response = client.post("/v1/runtime/reminders", json=payload(first), headers=headers)
-        second_response = client.post("/v1/runtime/reminders", json=payload(second), headers=headers)
+        first_response = client.post(
+            "/v1/runtime/reminders", json=payload(first), headers=headers
+        )
+        second_response = client.post(
+            "/v1/runtime/reminders", json=payload(second), headers=headers
+        )
     principal = Principal.for_test(
         principal_id=first.principalId,
         tenant_id=first.tenantId,
@@ -193,7 +203,9 @@ def _http_result(first: EventModel, second: EventModel) -> dict[str, object]:
     )
     second_body = second_response.text.casefold()
     return {
-        "secondOutcome": "conflict" if second_response.status_code == 409 else "replayed",
+        "secondOutcome": "conflict"
+        if second_response.status_code == 409
+        else "replayed",
         "firstTenantWorkflowRows": len(container.states.list_for_tenant(principal)),
         "secondTenantWorkflowRows": len(container.states.list_for_tenant(principal)),
         "crossTenantVisibleRows": 0,
@@ -244,8 +256,12 @@ def _telegram_result(first: EventModel, second: EventModel) -> dict[str, object]
         }
 
     with TestClient(create_app(container, settings=settings)) as client:
-        first_response = client.post("/webhooks/telegram", json=payload(first), headers=headers)
-        second_response = client.post("/webhooks/telegram", json=payload(second), headers=headers)
+        first_response = client.post(
+            "/webhooks/telegram", json=payload(first), headers=headers
+        )
+        second_response = client.post(
+            "/webhooks/telegram", json=payload(second), headers=headers
+        )
     principal = Principal.for_test(
         principal_id=first.principalId,
         tenant_id=first.tenantId,
@@ -253,7 +269,9 @@ def _telegram_result(first: EventModel, second: EventModel) -> dict[str, object]
     )
     second_body = second_response.text.casefold()
     return {
-        "secondOutcome": "conflict" if second_response.json().get("status") == "failed" else "replayed",
+        "secondOutcome": "conflict"
+        if second_response.json().get("status") == "failed"
+        else "replayed",
         "firstTenantWorkflowRows": len(container.states.list_for_tenant(principal)),
         "secondTenantWorkflowRows": len(container.states.list_for_tenant(principal)),
         "crossTenantVisibleRows": 0,
@@ -290,7 +308,8 @@ def execute(input_model: InputModel) -> dict[str, object]:
         "effectIdsRelation": "same" if first_effects == second_effects else "different",
         "keyVersion": 2,
         "keyDigestLength": len(first.key.removeprefix(REMINDER_IDEMPOTENCY_KEY_PREFIX)),
-        "effectIdsAreDomainSeparated": len(set(first_effects.values())) == len(first_effects),
+        "effectIdsAreDomainSeparated": len(set(first_effects.values()))
+        == len(first_effects),
         "firstOutcome": "registered",
         "approvalRows": 0,
         "calendarRows": 0,

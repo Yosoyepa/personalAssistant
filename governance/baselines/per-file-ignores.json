@@ -1,0 +1,5 @@
+{
+  "direction": "lower_is_better",
+  "value": 34,
+  "note": "C\u00f3digos de regla exentos en [lint.per-file-ignores] del perfil ruff can\u00f3nico. Solo puede bajar. Deuda restante: issue #28."
+}

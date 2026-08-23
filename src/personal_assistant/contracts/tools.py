@@ -32,7 +32,9 @@ class ToolContract(BaseModel):
     postconditions: list[str] = Field(default_factory=list)
     failure_cases: list[str] = Field(default_factory=list)
     audit_requirements: list[str] = Field(default_factory=list)
-    tenant_isolation: str = "tenant_id must come from Principal and must not be model supplied"
+    tenant_isolation: str = (
+        "tenant_id must come from Principal and must not be model supplied"
+    )
     idempotency_required: bool = False
     approval_required: bool = False
     mcp_exposable: bool = False

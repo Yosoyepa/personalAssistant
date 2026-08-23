@@ -68,7 +68,9 @@ class MiniMaxTTSProvider:
     ) -> AudioSynthesisResult:
         characters = len(request.text)
         if not budget.can_spend(characters):
-            raise AssistantError(ErrorCode.TOKEN_BUDGET_EXCEEDED, "TTS character budget exceeded")
+            raise AssistantError(
+                ErrorCode.TOKEN_BUDGET_EXCEEDED, "TTS character budget exceeded"
+            )
         audio_format = request.audio_format or self._audio_format
         body = {
             "model": self._model,
@@ -103,7 +105,9 @@ class MiniMaxTTSProvider:
             raw = response.read()
         decoded = json.loads(raw.decode("utf-8"))
         if not isinstance(decoded, Mapping):
-            raise AssistantError(ErrorCode.INTERNAL_ERROR, "TTS provider returned invalid response")
+            raise AssistantError(
+                ErrorCode.INTERNAL_ERROR, "TTS provider returned invalid response"
+            )
         raw_base_resp = decoded.get("base_resp")
         base_resp = raw_base_resp if isinstance(raw_base_resp, Mapping) else {}
         if int(base_resp.get("status_code") or 0) != 0:
@@ -113,11 +117,15 @@ class MiniMaxTTSProvider:
         data = raw_data if isinstance(raw_data, Mapping) else {}
         audio_hex = data.get("audio")
         if not isinstance(audio_hex, str) or not audio_hex:
-            raise AssistantError(ErrorCode.INTERNAL_ERROR, "TTS provider returned empty audio")
+            raise AssistantError(
+                ErrorCode.INTERNAL_ERROR, "TTS provider returned empty audio"
+            )
         try:
             audio = bytes.fromhex(audio_hex)
         except ValueError as exc:
-            raise AssistantError(ErrorCode.INTERNAL_ERROR, "TTS provider returned invalid audio") from exc
+            raise AssistantError(
+                ErrorCode.INTERNAL_ERROR, "TTS provider returned invalid audio"
+            ) from exc
         raw_extra = decoded.get("extra_info")
         extra = raw_extra if isinstance(raw_extra, Mapping) else {}
         result_format = str(extra.get("audio_format") or audio_format)

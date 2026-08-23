@@ -185,7 +185,9 @@ def test_zero_case_filter_is_not_a_vacuous_pass() -> None:
         run_suite(SUITE, categories=["does-not-exist"])
 
 
-def test_wrong_expected_value_is_binary_failure_without_value_leak(tmp_path: Path) -> None:
+def test_wrong_expected_value_is_binary_failure_without_value_leak(
+    tmp_path: Path,
+) -> None:
     suite = write_suite(tmp_path, [[temporal_case(expected_hour=18)]])
 
     result = run_suite(suite)
@@ -225,7 +227,9 @@ def test_corrupt_case_files_are_rejected(tmp_path: Path, payload: str) -> None:
         load_suite(suite)
 
 
-@pytest.mark.parametrize("case_files", [["../outside.json"], ["C:/outside.json"], ["x.json", "x.json"]])
+@pytest.mark.parametrize(
+    "case_files", [["../outside.json"], ["C:/outside.json"], ["x.json", "x.json"]]
+)
 def test_manifest_rejects_unsafe_or_duplicate_case_files(
     tmp_path: Path, case_files: list[str]
 ) -> None:
@@ -252,7 +256,11 @@ def test_resolved_case_file_escape_is_rejected(tmp_path: Path) -> None:
         pytest.skip("symlinks are unavailable on this Windows host")
     (suite / "suite.json").write_text(
         json.dumps(
-            {"schemaVersion": 1, "suiteId": "runner-tests", "caseFiles": ["linked.json"]}
+            {
+                "schemaVersion": 1,
+                "suiteId": "runner-tests",
+                "caseFiles": ["linked.json"],
+            }
         )
     )
 

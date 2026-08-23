@@ -69,9 +69,7 @@ def prune_postgres_traces(
                 active_connection.transaction(),
                 active_connection.cursor() as cursor,
             ):
-                cursor.execute(
-                    "SELECT now() - make_interval(days => %s)", (days,)
-                )
+                cursor.execute("SELECT now() - make_interval(days => %s)", (days,))
                 cutoff = cursor.fetchone()[0]
                 cursor.execute(
                     f"SELECT count(*) FROM {table} WHERE created_at < %s",
@@ -116,9 +114,7 @@ def _validate_retention_days(value: Any) -> int:
     return value
 
 
-def _resolve_retention_days(
-    cli_days: int | None, file_values: dict[str, str]
-) -> int:
+def _resolve_retention_days(cli_days: int | None, file_values: dict[str, str]) -> int:
     if cli_days is not None:
         return cli_days
     configured = _env("TRACE_RETENTION_DAYS", file_values).strip()
@@ -127,9 +123,7 @@ def _resolve_retention_days(
     try:
         return int(configured)
     except ValueError as exc:
-        raise TraceRetentionError(
-            "TRACE_RETENTION_DAYS must be an integer"
-        ) from exc
+        raise TraceRetentionError("TRACE_RETENTION_DAYS must be an integer") from exc
 
 
 def _load_psycopg() -> Any:
@@ -230,8 +224,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     except Exception as exc:
         print(
-            f"trace retention database operation failed "
-            f"({exc.__class__.__name__})",
+            f"trace retention database operation failed ({exc.__class__.__name__})",
             file=sys.stderr,
         )
         return 1

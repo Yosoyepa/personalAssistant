@@ -27,7 +27,9 @@ def _render_summary_cards(cards: list[dict[str, Any]]) -> str:
 
 def _render_table(columns: list[str], rows: list[dict[str, Any]]) -> str:
     labels = {column: column.replace("_", " ").title() for column in columns}
-    header = "".join(f'<th scope="col">{escape(labels[column])}</th>' for column in columns)
+    header = "".join(
+        f'<th scope="col">{escape(labels[column])}</th>' for column in columns
+    )
     if not rows:
         body = f'<tr><td colspan="{len(columns)}" class="empty">No rows</td></tr>'
     else:
@@ -43,7 +45,9 @@ def _render_table(columns: list[str], rows: list[dict[str, Any]]) -> str:
     return f'<div class="table-wrap"><table><thead><tr>{header}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-def _render_table_section(section_id: str, title: str, columns: list[str], rows: list[dict[str, Any]]) -> str:
+def _render_table_section(
+    section_id: str, title: str, columns: list[str], rows: list[dict[str, Any]]
+) -> str:
     return "\n".join(
         [
             f'<section id="{escape(section_id)}">',
@@ -65,7 +69,10 @@ def _format_cell(value: Any) -> str:
 
 
 def _safe_class_suffix(value: str) -> str:
-    normalized = "".join(character if character.isalnum() or character == "-" else "-" for character in value.lower())
+    normalized = "".join(
+        character if character.isalnum() or character == "-" else "-"
+        for character in value.lower()
+    )
     return normalized.strip("-") or "neutral"
 
 

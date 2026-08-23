@@ -142,7 +142,9 @@ class LocalAgentRuntime:
     traces: TraceRecorderPort | None = None
     replies: AssistantReplies = field(default_factory=AssistantReplies)
 
-    def run(self, task: str, *, principal: Principal, budget: TokenBudget) -> AgentResult:
+    def run(
+        self, task: str, *, principal: Principal, budget: TokenBudget
+    ) -> AgentResult:
         recorder = self.traces or NullTraceRecorder()
         started = TraceEvent(
             agent_id=self.agent_id,

@@ -139,11 +139,15 @@ class AdminDashboard:
             context=context,
         )
 
-    def traces(self, principal: Principal, *, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
+    def traces(
+        self, principal: Principal, *, limit: int = DEFAULT_LIMIT
+    ) -> dict[str, Any]:
         """Summarize tenant trace events with error grouping."""
         return fetch_traces(self.container, principal, limit=limit)
 
-    def outbox(self, principal: Principal, *, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
+    def outbox(
+        self, principal: Principal, *, limit: int = DEFAULT_LIMIT
+    ) -> dict[str, Any]:
         """Summarize tenant outbox messages with dispatch-status counts."""
         return fetch_outbox(self.container, principal, limit=limit)
 
@@ -181,15 +185,21 @@ class AdminDashboard:
         """Summarize reminder jobs enriched with calendar event context."""
         return fetch_reminders(self.container, principal, now=now, limit=limit)
 
-    def events(self, principal: Principal, *, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
+    def events(
+        self, principal: Principal, *, limit: int = DEFAULT_LIMIT
+    ) -> dict[str, Any]:
         """List tenant event-store rows with per-type counts."""
         return fetch_events(self.container, principal, limit=limit)
 
-    def states(self, principal: Principal, *, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
+    def states(
+        self, principal: Principal, *, limit: int = DEFAULT_LIMIT
+    ) -> dict[str, Any]:
         """List durable-lite workflow states with per-status counts."""
         return fetch_states(self.container, principal, limit=limit)
 
-    def memory(self, principal: Principal, *, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
+    def memory(
+        self, principal: Principal, *, limit: int = DEFAULT_LIMIT
+    ) -> dict[str, Any]:
         """List tenant memory records with confirmation and kind counts."""
         return fetch_memory(self.container, principal, limit=limit)
 

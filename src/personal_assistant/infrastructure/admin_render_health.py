@@ -42,7 +42,9 @@ def _render_health(health: dict[str, Any]) -> str:
             "label": "Pending approvals",
             "value": health["attention"].get("pending_approvals", 0),
             "detail": "workflow states waiting",
-            "tone": "attention" if health["attention"].get("pending_approvals", 0) else "neutral",
+            "tone": "attention"
+            if health["attention"].get("pending_approvals", 0)
+            else "neutral",
         },
         {
             "label": "Errors",
@@ -60,7 +62,7 @@ def _render_health(health: dict[str, Any]) -> str:
             "</div>",
             _render_summary_cards(cards),
             _render_table(["component", "status", "total", "details"], component_rows),
-            '<h3>Attention</h3>',
+            "<h3>Attention</h3>",
             _render_table(["signal", "count"], attention_rows),
             "</section>",
         ]

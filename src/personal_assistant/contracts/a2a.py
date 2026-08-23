@@ -46,8 +46,12 @@ class AgentCard(A2AModel):
     version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     endpoint: str | None = None
     skills: list[AgentSkill] = Field(default_factory=list)
-    default_input_modes: list[str] = Field(default_factory=lambda: ["text/plain", "application/json"])
-    default_output_modes: list[str] = Field(default_factory=lambda: ["application/json"])
+    default_input_modes: list[str] = Field(
+        default_factory=lambda: ["text/plain", "application/json"]
+    )
+    default_output_modes: list[str] = Field(
+        default_factory=lambda: ["application/json"]
+    )
 
 
 class MessageRole(str, Enum):

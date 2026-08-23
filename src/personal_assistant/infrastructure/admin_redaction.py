@@ -16,9 +16,7 @@ def _payload_error(data: dict[str, Any]) -> tuple[bool, Any]:
     for key, value in data.items():
         if isinstance(key, str):
             normalized = "".join(
-                character
-                for character in key.casefold()
-                if character.isalnum()
+                character for character in key.casefold() if character.isalnum()
             )
             if normalized == "error":
                 return True, value
@@ -35,9 +33,7 @@ def _redacted_admin_payload(data: dict[str, Any]) -> dict[str, Any]:
     return safe_data
 
 
-def _redacted_failure_message(
-    data: dict[str, Any], *, fallback: str = ""
-) -> str:
+def _redacted_failure_message(data: dict[str, Any], *, fallback: str = "") -> str:
     found, _ = _payload_error(data)
     if found:
         return REDACTED
