@@ -301,7 +301,9 @@ def _transition(case: InputModel, db: PostgresEvalDatabase) -> dict[str, object]
         store.mark_sending(principal, claimed.id, claim_token=token, started_at=NOW)
         if case.operation == "publish":
             store.mark_published(
-                principal, claimed.id, claim_token=token, published_at=NOW
+                # claim_token/published_at son variables del eval, no
+                # credenciales (FP del rewrap en d40ebcd)
+                principal, claimed.id, claim_token=token, published_at=NOW  # gitleaks:allow
             )
         elif case.operation == "fail":
             store.mark_failed(principal, claimed.id, claim_token=token, error=_error())
