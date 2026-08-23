@@ -9,7 +9,9 @@ rules:
     text: >
       No termines un turno con el árbol en rojo. Corre `wct gate --tier fast`
       antes de entregar; el hook de Stop lo corre de todas formas y te devolverá
-      el fallo.
+      el fallo. Si el DEADLOCK GUARD te deja pasar tras bloqueos repetidos, el
+      árbol sigue rojo: decláralo así en el handoff; pasar la válvula no es
+      pasar el gate.
     rationale: >
       Es el anillo 4. Mueve el descubrimiento del fallo al momento de escribirlo,
       cuando el contexto de por qué se escribió así todavía existe.
