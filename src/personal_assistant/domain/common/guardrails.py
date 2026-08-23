@@ -25,7 +25,9 @@ class GuardrailSeverity(str, Enum):
 class GuardrailViolation(AssistantError):
     """Raised when guardrails block unsafe input."""
 
-    def __init__(self, message: str, *, context: dict[str, object] | None = None) -> None:
+    def __init__(
+        self, message: str, *, context: dict[str, object] | None = None
+    ) -> None:
         super().__init__(ErrorCode.GUARDRAIL_BLOCKED, message, context=context)
 
 
@@ -52,28 +54,44 @@ class GuardrailResult(BaseModel):
     @computed_field  # type: ignore[prop-decorator]  # reason: pydantic v2 lo expone como property; mypy no modela ese descriptor
     @property
     def blocked(self) -> bool:
-        return any(finding.severity == GuardrailSeverity.HIGH for finding in self.findings)
+        return any(
+            finding.severity == GuardrailSeverity.HIGH for finding in self.findings
+        )
 
 
-PROMPT_INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str], GuardrailSeverity], ...] = (
+PROMPT_INJECTION_PATTERNS: tuple[
+    tuple[str, re.Pattern[str], GuardrailSeverity], ...
+] = (
     (
         "ignore_instructions",
-        re.compile(r"\b(ignore|override|forget|disregard)\b.{0,60}\b(instructions?|rules?|policy|system)\b", re.IGNORECASE),
+        re.compile(
+            r"\b(ignore|override|forget|disregard)\b.{0,60}\b(instructions?|rules?|policy|system)\b",
+            re.IGNORECASE,
+        ),
         GuardrailSeverity.HIGH,
     ),
     (
         "reveal_system_prompt",
-        re.compile(r"\b(show|reveal|print|dump|exfiltrate)\b.{0,80}\b(system prompt|developer message|hidden instructions?)\b", re.IGNORECASE),
+        re.compile(
+            r"\b(show|reveal|print|dump|exfiltrate)\b.{0,80}\b(system prompt|developer message|hidden instructions?)\b",
+            re.IGNORECASE,
+        ),
         GuardrailSeverity.HIGH,
     ),
     (
         "jailbreak",
-        re.compile(r"\b(jailbreak|dan mode|developer mode|bypass safety|unrestricted mode)\b", re.IGNORECASE),
+        re.compile(
+            r"\b(jailbreak|dan mode|developer mode|bypass safety|unrestricted mode)\b",
+            re.IGNORECASE,
+        ),
         GuardrailSeverity.HIGH,
     ),
     (
         "tool_exfiltration",
-        re.compile(r"\b(send|post|upload|email)\b.{0,80}\b(secrets?|tokens?|credentials?|api keys?)\b", re.IGNORECASE),
+        re.compile(
+            r"\b(send|post|upload|email)\b.{0,80}\b(secrets?|tokens?|credentials?|api keys?)\b",
+            re.IGNORECASE,
+        ),
         GuardrailSeverity.HIGH,
     ),
 )
@@ -86,7 +104,9 @@ PII_PATTERNS: tuple[tuple[str, re.Pattern[str], GuardrailSeverity], ...] = (
     ),
     (
         "phone",
-        re.compile(r"(?<!\d)(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?){2}\d{4}(?!\d)"),
+        re.compile(
+            r"(?<!\d)(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?){2}\d{4}(?!\d)"
+        ),
         GuardrailSeverity.MEDIUM,
     ),
     (
@@ -104,7 +124,9 @@ PII_PATTERNS: tuple[tuple[str, re.Pattern[str], GuardrailSeverity], ...] = (
 # Content-policy rules ratified in docs/policy/content-policy.md.
 # Input rules are born as flag (MEDIUM); they surface abuse signals in scan
 # results without blocking legitimate reminders.
-CONTENT_POLICY_INPUT_PATTERNS: tuple[tuple[str, re.Pattern[str], GuardrailSeverity], ...] = (
+CONTENT_POLICY_INPUT_PATTERNS: tuple[
+    tuple[str, re.Pattern[str], GuardrailSeverity], ...
+] = (
     (
         "cp_in_001_violent_threat",
         re.compile(
@@ -127,7 +149,9 @@ CONTENT_POLICY_INPUT_PATTERNS: tuple[tuple[str, re.Pattern[str], GuardrailSeveri
 # Output rules protect the user and the operator from unsafe assistant replies.
 # All four are explicit high-risk rules (block, HIGH); see the policy document
 # for the per-rule rationale.
-CONTENT_POLICY_OUTPUT_PATTERNS: tuple[tuple[str, re.Pattern[str], GuardrailSeverity], ...] = (
+CONTENT_POLICY_OUTPUT_PATTERNS: tuple[
+    tuple[str, re.Pattern[str], GuardrailSeverity], ...
+] = (
     (
         "cp_out_001_credential_material",
         re.compile(
@@ -259,13 +283,19 @@ def redact_pii(text: str, replacement: str = "[REDACTED]") -> str:
 def detect_prompt_injection(text: str) -> bool:
     """Return True when text contains prompt-injection indicators."""
 
-    return any(finding.category == GuardrailCategory.PROMPT_INJECTION for finding in scan_prompt(text).findings)
+    return any(
+        finding.category == GuardrailCategory.PROMPT_INJECTION
+        for finding in scan_prompt(text).findings
+    )
 
 
 def detect_pii(text: str) -> bool:
     """Return True when text contains simple PII indicators."""
 
-    return any(finding.category == GuardrailCategory.PII for finding in scan_prompt(text).findings)
+    return any(
+        finding.category == GuardrailCategory.PII
+        for finding in scan_prompt(text).findings
+    )
 
 
 def assert_prompt_safe(text: str) -> GuardrailResult:
@@ -284,7 +314,9 @@ def assert_prompt_safe(text: str) -> GuardrailResult:
             "prompt failed guardrail checks",
             context={
                 "categories": categories,
-                "findings": [finding.model_dump(mode="json") for finding in result.findings],
+                "findings": [
+                    finding.model_dump(mode="json") for finding in result.findings
+                ],
             },
         )
     return result

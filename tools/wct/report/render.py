@@ -8,7 +8,9 @@ from tools.wct.model import GateResult
 
 def text_report(results: Sequence[GateResult], *, quiet: bool = False) -> str:
     if quiet:
-        return "\n".join(f"{r.gate_id} {r.status}: {r.summary}" for r in results if r.blocking)
+        return "\n".join(
+            f"{r.gate_id} {r.status}: {r.summary}" for r in results if r.blocking
+        )
     width = max((len(r.gate_id) for r in results), default=4)
     lines = [f"{'GATE':<{width}}  STATUS  MS      SUMMARY"]
     for result in results:
@@ -22,4 +24,6 @@ def text_report(results: Sequence[GateResult], *, quiet: bool = False) -> str:
 
 
 def json_report(results: Sequence[GateResult]) -> str:
-    return json.dumps([result.as_dict() for result in results], indent=2, ensure_ascii=False)
+    return json.dumps(
+        [result.as_dict() for result in results], indent=2, ensure_ascii=False
+    )

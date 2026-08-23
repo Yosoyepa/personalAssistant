@@ -33,9 +33,7 @@ def _load_media_kwargs(file_values: dict[str, str]) -> dict[str, Any]:
             or _optional_env("GROQ_API_KEY", file_values)
             or _optional_env("AEROLINK_API_KEY", file_values)
         ),
-        "transcription_base_url": _optional_env(
-            "TRANSCRIPTION_BASE_URL", file_values
-        )
+        "transcription_base_url": _optional_env("TRANSCRIPTION_BASE_URL", file_values)
         or _optional_env("AEROLINK_BASE_URL", file_values),
         "transcription_model": _optional_env("TRANSCRIPTION_MODEL", file_values),
         "transcription_timeout_seconds": max(float(transcription_timeout), 1.0),
@@ -62,9 +60,7 @@ def _load_media_kwargs(file_values: dict[str, str]) -> dict[str, Any]:
         ),
         "tts_voice_id": _env("TTS_VOICE_ID", file_values, "male-qn-qingse").strip()
         or "male-qn-qingse",
-        "tts_audio_format": _env("TTS_AUDIO_FORMAT", file_values, "mp3")
-        .strip()
-        .lower()
+        "tts_audio_format": _env("TTS_AUDIO_FORMAT", file_values, "mp3").strip().lower()
         or "mp3",
         "tts_language_boost": _optional_env("TTS_LANGUAGE_BOOST", file_values)
         or "Spanish",

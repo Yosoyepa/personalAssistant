@@ -31,9 +31,7 @@ try:
     from personal_assistant.infrastructure.config import AppSettings
     from personal_assistant.infrastructure.http import create_app
 except ImportError:
-    pytest.skip(
-        "FastAPI optional dependency is not installed", allow_module_level=True
-    )
+    pytest.skip("FastAPI optional dependency is not installed", allow_module_level=True)
 
 
 def _outbox_message(
@@ -62,7 +60,9 @@ def _outbox_message(
         dispatch_status=status,
         attempts=attempts,
         created_at=now,
-        sending_at=now if status in {OutboxStatus.uncertain, OutboxStatus.failed, OutboxStatus.sending} else None,
+        sending_at=now
+        if status in {OutboxStatus.uncertain, OutboxStatus.failed, OutboxStatus.sending}
+        else None,
         published_at=now if status == OutboxStatus.published else None,
         last_error=DeliveryError(
             category=DeliveryErrorCategory.network,
@@ -101,7 +101,9 @@ class AdminUncertainResolutionRenderTests(unittest.TestCase):
 
     def test_uncertain_row_renders_resolve_delivered_and_retry_buttons(self) -> None:
         _insert_outbox(
-            self.container, self.principal, _outbox_message("msg-001", status=OutboxStatus.uncertain)
+            self.container,
+            self.principal,
+            _outbox_message("msg-001", status=OutboxStatus.uncertain),
         )
 
         html = self.dashboard.render_html(self.principal)
@@ -118,10 +120,14 @@ class AdminUncertainResolutionRenderTests(unittest.TestCase):
 
     def test_non_uncertain_rows_render_no_actions(self) -> None:
         _insert_outbox(
-            self.container, self.principal, _outbox_message("msg-003", status=OutboxStatus.published)
+            self.container,
+            self.principal,
+            _outbox_message("msg-003", status=OutboxStatus.published),
         )
         _insert_outbox(
-            self.container, self.principal, _outbox_message("msg-pending", status=OutboxStatus.pending)
+            self.container,
+            self.principal,
+            _outbox_message("msg-pending", status=OutboxStatus.pending),
         )
 
         html = self.dashboard.render_html(self.principal)
@@ -166,7 +172,9 @@ class AdminUncertainResolutionHttpTests(unittest.TestCase):
 
     def test_operator_resolves_delivered_from_outbox_section(self) -> None:
         _insert_outbox(
-            self.container, self.principal, _outbox_message("msg-001", status=OutboxStatus.uncertain)
+            self.container,
+            self.principal,
+            _outbox_message("msg-001", status=OutboxStatus.uncertain),
         )
 
         response = self.client.post(
@@ -190,7 +198,9 @@ class AdminUncertainResolutionHttpTests(unittest.TestCase):
 
     def test_operator_resolves_retry_from_outbox_section(self) -> None:
         _insert_outbox(
-            self.container, self.principal, _outbox_message("msg-002", status=OutboxStatus.uncertain)
+            self.container,
+            self.principal,
+            _outbox_message("msg-002", status=OutboxStatus.uncertain),
         )
 
         response = self.client.post(
@@ -240,7 +250,9 @@ class AdminUncertainResolutionHttpTests(unittest.TestCase):
 
     def test_resolve_on_published_message_surfaces_conflict(self) -> None:
         _insert_outbox(
-            self.container, self.principal, _outbox_message("msg-005", status=OutboxStatus.published)
+            self.container,
+            self.principal,
+            _outbox_message("msg-005", status=OutboxStatus.published),
         )
 
         response = self.client.post(

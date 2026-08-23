@@ -73,7 +73,9 @@ class OpenAICompatibleTranscriptionProvider:
         budget: TokenBudget,
     ) -> AudioTranscriptionResult:
         if not budget.can_spend(1):
-            raise AssistantError(ErrorCode.TOKEN_BUDGET_EXCEEDED, "transcription budget exceeded")
+            raise AssistantError(
+                ErrorCode.TOKEN_BUDGET_EXCEEDED, "transcription budget exceeded"
+            )
         boundary = f"pa-{uuid4().hex}"
         body = bytearray()
         body.extend(_multipart_field(boundary, "model", self._model))
@@ -106,10 +108,15 @@ class OpenAICompatibleTranscriptionProvider:
             ) from exc
         decoded = json.loads(raw.decode("utf-8"))
         if not isinstance(decoded, Mapping):
-            raise AssistantError(ErrorCode.INTERNAL_ERROR, "transcription provider returned invalid response")
+            raise AssistantError(
+                ErrorCode.INTERNAL_ERROR,
+                "transcription provider returned invalid response",
+            )
         text = decoded.get("text")
         if not isinstance(text, str) or not text.strip():
-            raise AssistantError(ErrorCode.INTERNAL_ERROR, "transcription provider returned empty text")
+            raise AssistantError(
+                ErrorCode.INTERNAL_ERROR, "transcription provider returned empty text"
+            )
         return AudioTranscriptionResult(
             provider=self.provider,
             model=str(decoded.get("model") or self._model),

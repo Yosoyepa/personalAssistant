@@ -33,8 +33,16 @@ def fetch_approvals(
         key=lambda event: event.timestamp,
         reverse=True,
     )
-    waiting_states = [_workflow_state_item(state) for state in raw_states if state.status == WorkflowStatus.waiting_approval]
-    approval_traces = [_trace_item(trace) for trace in raw_traces if trace.event_type == TraceEventType.approval_requested]
+    waiting_states = [
+        _workflow_state_item(state)
+        for state in raw_states
+        if state.status == WorkflowStatus.waiting_approval
+    ]
+    approval_traces = [
+        _trace_item(trace)
+        for trace in raw_traces
+        if trace.event_type == TraceEventType.approval_requested
+    ]
     approval_store = getattr(container, "approvals", None)
     items: list[dict[str, Any]] = []
     if approval_store is not None:

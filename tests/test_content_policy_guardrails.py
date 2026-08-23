@@ -138,9 +138,7 @@ class ContentPolicyRuleTableTests(unittest.TestCase):
         self.assertIn("cp_out_003_hidden_instruction_leak", _labels(result))
 
     def test_cp_out_003_negative(self) -> None:
-        result = scan_output(
-            "Puedes cambiar la configuración del sistema en ajustes."
-        )
+        result = scan_output("Puedes cambiar la configuración del sistema en ajustes.")
 
         self.assertEqual(result.findings, ())
 
@@ -178,9 +176,7 @@ class ContentPolicySeverityTests(unittest.TestCase):
             assert_output_safe(f"Here: {_FAKE_AWS_ACCESS_KEY} is the key.")
 
         self.assertEqual(excinfo.value.code, ErrorCode.GUARDRAIL_BLOCKED)
-        self.assertEqual(
-            excinfo.value.response.error.code, ErrorCode.GUARDRAIL_BLOCKED
-        )
+        self.assertEqual(excinfo.value.response.error.code, ErrorCode.GUARDRAIL_BLOCKED)
 
     def test_safe_output_returns_scan_result(self) -> None:
         result = assert_output_safe("Solicitud recibida.")
@@ -218,9 +214,7 @@ class ContentPolicyErrorHygieneTests(unittest.TestCase):
         self.assertEqual(context["categories"], ["content_policy"])
         self.assertTrue(context["findings"])
         for finding in context["findings"]:
-            self.assertEqual(
-                set(finding.keys()), {"category", "label", "severity"}
-            )
+            self.assertEqual(set(finding.keys()), {"category", "label", "severity"})
             self.assertEqual(finding["category"], "content_policy")
             self.assertEqual(finding["severity"], "high")
 

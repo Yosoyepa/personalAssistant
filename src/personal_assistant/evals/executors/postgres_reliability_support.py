@@ -59,9 +59,7 @@ def isolated_postgres() -> Iterator[PostgresEvalDatabase]:
         safe = _safe_schema(schema)
         with psycopg.connect(dsn, autocommit=True) as connection:
             connection.execute(
-                sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(
-                    sql.Identifier(safe)
-                )
+                sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(safe))
             )
 
 

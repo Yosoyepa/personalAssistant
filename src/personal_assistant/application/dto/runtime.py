@@ -127,7 +127,9 @@ class ToolCall(BaseModel):
     def forbid_inactive_protocol_tools(cls, value: str) -> str:
         normalized = value.strip().lower()
         if normalized.startswith(("mcp.", "a2a.")):
-            raise ValueError("A2A and MCP tools are prepared but inactive in the MVP runtime")
+            raise ValueError(
+                "A2A and MCP tools are prepared but inactive in the MVP runtime"
+            )
         return value
 
     @computed_field  # type: ignore[prop-decorator]  # reason: pydantic v2 lo expone como property; mypy no modela ese descriptor
@@ -148,7 +150,9 @@ class ResponseDraft(BaseModel):
 
     reply_draft: str
     requires_dispatch: bool = True
-    dispatch_policy: Literal["direct_reply_to_principal", "requires_review", "none"] = "requires_review"
+    dispatch_policy: Literal["direct_reply_to_principal", "requires_review", "none"] = (
+        "requires_review"
+    )
 
 
 class EscalationState(BaseModel):

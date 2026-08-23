@@ -36,7 +36,9 @@ class ContractTests(unittest.TestCase):
                 Message(
                     role=MessageRole.user,
                     tenant_id="tenant-a",
-                    parts=[{"type": "text", "text": "recuerdame clase el martes a las 5"}],
+                    parts=[
+                        {"type": "text", "text": "recuerdame clase el martes a las 5"}
+                    ],
                 )
             ],
         )
@@ -48,14 +50,21 @@ class ContractTests(unittest.TestCase):
 
     def test_tool_contracts_encode_approval_and_idempotency(self) -> None:
         self.assertEqual(CALENDAR_CREATE_CONTRACT.permission_tier, PermissionTier.P3)
-        self.assertEqual(CALENDAR_CREATE_CONTRACT.side_effect, SideEffect.external_write)
+        self.assertEqual(
+            CALENDAR_CREATE_CONTRACT.side_effect, SideEffect.external_write
+        )
         self.assertTrue(CALENDAR_CREATE_CONTRACT.approval_required)
         self.assertTrue(CALENDAR_CREATE_CONTRACT.idempotency_required)
         self.assertIn("idempotency_key", CALENDAR_CREATE_CONTRACT.audit_requirements)
-        self.assertIn("tenant_id must come from Principal", CALENDAR_CREATE_CONTRACT.tenant_isolation)
+        self.assertIn(
+            "tenant_id must come from Principal",
+            CALENDAR_CREATE_CONTRACT.tenant_isolation,
+        )
 
         self.assertEqual(NOTIFICATION_SEND_CONTRACT.permission_tier, PermissionTier.P5)
-        self.assertEqual(NOTIFICATION_SEND_CONTRACT.side_effect, SideEffect.communication)
+        self.assertEqual(
+            NOTIFICATION_SEND_CONTRACT.side_effect, SideEffect.communication
+        )
         self.assertTrue(NOTIFICATION_SEND_CONTRACT.approval_required)
         self.assertTrue(NOTIFICATION_SEND_CONTRACT.idempotency_required)
 

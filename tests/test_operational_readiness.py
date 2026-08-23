@@ -67,10 +67,14 @@ def test_livez_has_no_dependencies_and_healthz_is_deprecated_alias() -> None:
     legacy = client.get("/healthz")
 
     assert live.status_code == legacy.status_code == 200
-    assert live.json() == legacy.json() == {
-        "status": "ok",
-        "service": "personal_assistant",
-    }
+    assert (
+        live.json()
+        == legacy.json()
+        == {
+            "status": "ok",
+            "service": "personal_assistant",
+        }
+    )
     assert legacy.headers["deprecation"] == "true"
     assert legacy.headers["link"] == '</livez>; rel="successor-version"'
 
@@ -359,9 +363,12 @@ def test_admin_metrics_are_protected_closed_and_pii_free() -> None:
     )
 
     assert client.get("/admin/metrics").status_code == 401
-    assert client.get(
-        "/admin/metrics", headers={"Authorization": "Bearer wrong-token"}
-    ).status_code == 401
+    assert (
+        client.get(
+            "/admin/metrics", headers={"Authorization": "Bearer wrong-token"}
+        ).status_code
+        == 401
+    )
     assert remote.get("/admin/metrics", headers=AUTH).status_code == 403
     response = client.get("/admin/metrics", headers=AUTH)
 

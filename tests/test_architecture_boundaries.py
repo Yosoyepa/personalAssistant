@@ -9,7 +9,9 @@ SRC_ROOT = PROJECT_ROOT / "src" / "personal_assistant"
 
 
 def python_files_under(path: Path) -> list[Path]:
-    return sorted(file for file in path.rglob("*.py") if "__pycache__" not in file.parts)
+    return sorted(
+        file for file in path.rglob("*.py") if "__pycache__" not in file.parts
+    )
 
 
 def imported_modules(file: Path) -> set[str]:
@@ -18,7 +20,11 @@ def imported_modules(file: Path) -> set[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             imports.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module is not None and node.level == 0:
+        elif (
+            isinstance(node, ast.ImportFrom)
+            and node.module is not None
+            and node.level == 0
+        ):
             imports.add(node.module)
     return imports
 
@@ -29,8 +35,13 @@ class ArchitectureBoundaryTests(unittest.TestCase):
             imports = imported_modules(file)
             for module in imports:
                 for needle in forbidden:
-                    forbidden_match = module == needle or module.startswith(f"{needle}.")
-                    self.assertFalse(forbidden_match, f"{file.relative_to(PROJECT_ROOT)} imports {module}")
+                    forbidden_match = module == needle or module.startswith(
+                        f"{needle}."
+                    )
+                    self.assertFalse(
+                        forbidden_match,
+                        f"{file.relative_to(PROJECT_ROOT)} imports {module}",
+                    )
 
     def test_domain_has_no_outer_layer_imports(self) -> None:
         self.assert_no_imports(
@@ -90,7 +101,9 @@ class ArchitectureBoundaryTests(unittest.TestCase):
                 for file in package_path.rglob("*.py")
                 if package_path.exists() and "__pycache__" not in file.parts
             ]
-            self.assertEqual(tracked_like_files, [], f"{package} still contains Python modules")
+            self.assertEqual(
+                tracked_like_files, [], f"{package} still contains Python modules"
+            )
 
     def test_top_level_package_only_contains_hexagonal_layers(self) -> None:
         allowed_directories = {
@@ -110,8 +123,15 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         self.assertEqual(python_files, ["__init__.py"])
 
     def test_reminder_use_case_depends_on_ports_not_local_adapters(self) -> None:
-        text = (SRC_ROOT / "application" / "use_cases" / "reminders.py").read_text(encoding="utf-8")
-        for needle in ("LocalCalendarTool", "LocalNotificationTool", "InMemory", "personal_assistant.adapters"):
+        text = (SRC_ROOT / "application" / "use_cases" / "reminders.py").read_text(
+            encoding="utf-8"
+        )
+        for needle in (
+            "LocalCalendarTool",
+            "LocalNotificationTool",
+            "InMemory",
+            "personal_assistant.adapters",
+        ):
             self.assertNotIn(needle, text)
 
 

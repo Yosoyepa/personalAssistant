@@ -31,7 +31,11 @@ def health_components(
             "error_count": traces["error_count"],
         },
         "outbox": {"status": "ok", "total": outbox["total"], "counts": outbox_counts},
-        "scheduler": {"status": "ok", "total": scheduler["total"], "counts": scheduler_counts},
+        "scheduler": {
+            "status": "ok",
+            "total": scheduler["total"],
+            "counts": scheduler_counts,
+        },
         "agenda": {
             "status": "ok",
             "total": agenda["total"],
@@ -39,7 +43,11 @@ def health_components(
             "today": agenda["today_count"],
             "past": agenda["past_count"],
         },
-        "reminders": {"status": "ok", "total": reminders["total"], "counts": reminders["counts"]},
+        "reminders": {
+            "status": "ok",
+            "total": reminders["total"],
+            "counts": reminders["counts"],
+        },
         "errors": {
             "status": "ok" if errors["total"] == 0 else "needs_attention",
             "total": errors["total"],
@@ -49,7 +57,11 @@ def health_components(
         },
         "events": {"status": "ok", "total": events["total"]},
         "states": {"status": "ok", "total": states["total"], "counts": state_counts},
-        "memory": {"status": "ok", "total": memory["total"], "confirmed": memory["confirmed_count"]},
+        "memory": {
+            "status": "ok",
+            "total": memory["total"],
+            "confirmed": memory["confirmed_count"],
+        },
         "context": {
             "status": "needs_attention" if high_context_utilization else "ok",
             "samples": context["samples"],

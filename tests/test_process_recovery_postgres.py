@@ -87,7 +87,9 @@ def _principal() -> Principal:
     )
 
 
-def _seed(persistence: PostgresPersistence, actor: Principal, *, key_suffix: str) -> str:
+def _seed(
+    persistence: PostgresPersistence, actor: Principal, *, key_suffix: str
+) -> str:
     job = persistence.scheduler.schedule_before_event(
         actor,
         calendar_event_id=f"cal-{key_suffix}",

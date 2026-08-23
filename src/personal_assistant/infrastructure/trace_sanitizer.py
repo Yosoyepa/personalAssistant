@@ -63,9 +63,7 @@ def sanitize_postgres_traces(
                     changes.append(_sanitize_row(row, position=position))
 
                 changed_rows = [
-                    (safe, identity)
-                    for safe, identity in changes
-                    if safe["_changed"]
+                    (safe, identity) for safe, identity in changes if safe["_changed"]
                 ]
                 if apply:
                     for safe, identity in changed_rows:
@@ -100,9 +98,7 @@ def _read_rows(connection: Any, table: str, *, lock: bool) -> list[Any]:
         return list(cursor.fetchall())
 
 
-def _sanitize_row(
-    row: Any, *, position: int
-) -> tuple[dict[str, Any], tuple[Any, ...]]:
+def _sanitize_row(row: Any, *, position: int) -> tuple[dict[str, Any], tuple[Any, ...]]:
     values = tuple(row)
     if len(values) != 9:
         raise TraceSanitizationError(
@@ -295,8 +291,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     except Exception as exc:
         print(
-            f"trace sanitization database operation failed "
-            f"({exc.__class__.__name__})",
+            f"trace sanitization database operation failed ({exc.__class__.__name__})",
             file=sys.stderr,
         )
         return 1

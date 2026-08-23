@@ -16,7 +16,7 @@ def _render_agenda(agenda: dict[str, Any]) -> str:
         {
             "label": "Calendar events",
             "value": agenda["total"],
-            "detail": f'{agenda["upcoming_count"]} upcoming, {agenda["past_count"]} past',
+            "detail": f"{agenda['upcoming_count']} upcoming, {agenda['past_count']} past",
         },
         {
             "label": "Today",

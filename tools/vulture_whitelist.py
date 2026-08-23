@@ -7,4 +7,5 @@ managers. Cualquier otro hallazgo de vulture sigue fallando el gate.
 """
 
 exc_traceback = None
-_WHITELISTED_NAMES = [exc_traceback]
+timeout = None
+_WHITELISTED_NAMES = [exc_traceback, timeout]

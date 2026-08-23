@@ -49,10 +49,7 @@ def fetch_errors(
         run_id=run_id,
         event_type=event_type,
     )
-    traces = [
-        _trace_error_item(trace)
-        for trace in trace_events
-    ]
+    traces = [_trace_error_item(trace) for trace in trace_events]
     failed_states = [
         _workflow_error_item(state)
         for state in container.states.list_for_tenant(principal)
@@ -66,7 +63,9 @@ def fetch_errors(
     items = [
         item
         for item in [*traces, *failed_states, *failed_outbox]
-        if _error_item_matches_filters(item, category=category, run_id=run_id, event_type=event_type, source=source)
+        if _error_item_matches_filters(
+            item, category=category, run_id=run_id, event_type=event_type, source=source
+        )
     ]
     items = sorted(
         items,
@@ -77,8 +76,12 @@ def fetch_errors(
         "total": len(items),
         "counts": dict(Counter(item["source"] for item in items)),
         "category_counts": dict(Counter(item["category"] for item in items)),
-        "trace_category_counts": dict(Counter(_trace_error_category(event) for event in trace_events)),
-        "event_type_counts": dict(Counter(event.event_type.value for event in trace_events)),
+        "trace_category_counts": dict(
+            Counter(_trace_error_category(event) for event in trace_events)
+        ),
+        "event_type_counts": dict(
+            Counter(event.event_type.value for event in trace_events)
+        ),
         "run_count": len({event.run_id for event in trace_events}),
         "runs": _trace_error_runs(trace_events, limit=safe_limit),
         "filters": {

@@ -126,7 +126,9 @@ class TestRuntimeEmission(unittest.TestCase):
         self.assertEqual(input_event.validation["categories"], ["pii"])
         self.assertEqual(input_event.validation["findings_count"], 1)
         self.assertEqual(output_event.validation["status"], "allowed")
-        _assert_sanitized_payload(input_event, forbidden=(PII_TEXT, "attacker@example.com"))
+        _assert_sanitized_payload(
+            input_event, forbidden=(PII_TEXT, "attacker@example.com")
+        )
 
     def test_blocked_input_emits_before_raise(self) -> None:
         runtime = LocalAgentRuntime(traces=self.recorder)

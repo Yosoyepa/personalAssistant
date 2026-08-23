@@ -38,9 +38,7 @@ class TracePrivacyTests(unittest.TestCase):
 
     def test_telegram_identifiers_are_opaque_but_still_correlatable(self) -> None:
         recorder = TraceRecorder()
-        raw_run_id = (
-            "command:telegram:918273645001:564738291002:intent"
-        )
+        raw_run_id = "command:telegram:918273645001:564738291002:intent"
         trace = TraceEvent(
             trace_id="trace-telegram-identifiers",
             run_id=raw_run_id,

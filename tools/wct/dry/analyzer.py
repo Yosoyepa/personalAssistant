@@ -31,7 +31,10 @@ class Normalizer(ast.NodeTransformer):
 
     def visit_arg(self, node: ast.arg) -> ast.AST:
         return ast.copy_location(
-            ast.arg(arg="arg", annotation=self.visit(node.annotation) if node.annotation else None),
+            ast.arg(
+                arg="arg",
+                annotation=self.visit(node.annotation) if node.annotation else None,
+            ),
             node,
         )
 
@@ -60,13 +63,18 @@ class Normalizer(ast.NodeTransformer):
 
 
 def _unit(path: Path, root: Path, node: ast.FunctionDef | ast.AsyncFunctionDef) -> Unit:
-    normalized = Normalizer().visit(ast.fix_missing_locations(ast.parse(ast.unparse(node)))).body[0]
+    normalized = (
+        Normalizer()
+        .visit(ast.fix_missing_locations(ast.parse(ast.unparse(node))))
+        .body[0]
+    )
     dumps = [
         ast.dump(child, annotate_fields=False, include_attributes=False)
         for child in ast.walk(normalized)
     ]
     fingerprints = frozenset(
-        hashlib.sha1(value.encode(), usedforsecurity=False).hexdigest() for value in dumps
+        hashlib.sha1(value.encode(), usedforsecurity=False).hexdigest()
+        for value in dumps
     )
     return Unit(
         path.relative_to(root).as_posix(),
@@ -108,7 +116,11 @@ def analyze(root: Path, paths: list[Path] | None = None) -> dict[str, Any]:
     for index, left in enumerate(units):
         for right in units[index + 1 :]:
             union = left.fingerprints | right.fingerprints
-            score = len(left.fingerprints & right.fingerprints) / len(union) if union else 0.0
+            score = (
+                len(left.fingerprints & right.fingerprints) / len(union)
+                if union
+                else 0.0
+            )
             if score < threshold:
                 continue
             shared = len(left.fingerprints & right.fingerprints)
@@ -119,7 +131,9 @@ def analyze(root: Path, paths: list[Path] | None = None) -> dict[str, Any]:
             ):
                 pressure = 0.0
             else:
-                before = max(0, shared - 3) * ((intensity - 1) ** 1.5) / (variations + 1)
+                before = (
+                    max(0, shared - 3) * ((intensity - 1) ** 1.5) / (variations + 1)
+                )
                 after = max(0, shared - 3) / (variations + 2)
                 pressure = max(0.0, before - after - float(extraction["helper_cost"]))
             review_threshold = 0.95
@@ -150,7 +164,9 @@ def analyze(root: Path, paths: list[Path] | None = None) -> dict[str, Any]:
                 }
             )
     return {
-        "candidates": sorted(candidates, key=lambda value: value["score"], reverse=True),
+        "candidates": sorted(
+            candidates, key=lambda value: value["score"], reverse=True
+        ),
         "errors": errors,
         "units": len(units),
     }

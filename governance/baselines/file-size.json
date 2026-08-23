@@ -1,0 +1,15 @@
+{
+  "direction": "lower_is_better",
+  "value": 8,
+  "files": [
+    "src/personal_assistant/adapters/persistence/in_memory.py",
+    "src/personal_assistant/adapters/persistence/postgres.py",
+    "src/personal_assistant/application/use_cases/commands.py",
+    "src/personal_assistant/application/use_cases/reminders.py",
+    "src/personal_assistant/domain/common/privacy.py",
+    "src/personal_assistant/evals/behavioral/runner.py",
+    "src/personal_assistant/evals/executors/outbox_delivery_postgres_v1.py",
+    "src/personal_assistant/evals/executors/security_boundary_v1.py"
+  ],
+  "note": "Archivos legacy con m\u00e1s de 500 l\u00edneas de c\u00f3digo en src/ y tools/. Solo puede bajar."
+}

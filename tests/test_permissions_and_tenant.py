@@ -19,12 +19,20 @@ from personal_assistant.domain.memory.models import MemoryKind
 
 
 class PermissionAndTenantTests(unittest.TestCase):
-    def principal(self, tenant_id: str, tier: PermissionTier = PermissionTier.P5) -> Principal:
-        return Principal.for_test(principal_id=f"user-{tenant_id}", tenant_id=tenant_id, permission_tier=tier)
+    def principal(
+        self, tenant_id: str, tier: PermissionTier = PermissionTier.P5
+    ) -> Principal:
+        return Principal.for_test(
+            principal_id=f"user-{tenant_id}", tenant_id=tenant_id, permission_tier=tier
+        )
 
     def test_principal_requires_tenant_id(self) -> None:
         with self.assertRaises(ValidationError):
-            Principal(principal_id="user", auth_subject="user", permission_tier=PermissionTier.P0)
+            Principal(
+                principal_id="user",
+                auth_subject="user",
+                permission_tier=PermissionTier.P0,
+            )
 
     def test_calendar_requires_approval_for_p3_write(self) -> None:
         tool = LocalCalendarTool()
@@ -128,9 +136,13 @@ class PermissionAndTenantTests(unittest.TestCase):
             notifications.list_sent(untrusted)
 
         self.assertEqual(calendar_ctx.exception.code, ErrorCode.AUTHENTICATION_REQUIRED)
-        self.assertEqual(notification_ctx.exception.code, ErrorCode.AUTHENTICATION_REQUIRED)
+        self.assertEqual(
+            notification_ctx.exception.code, ErrorCode.AUTHENTICATION_REQUIRED
+        )
 
-    def test_calendar_and_notification_idempotency_conflicts_are_not_silent(self) -> None:
+    def test_calendar_and_notification_idempotency_conflicts_are_not_silent(
+        self,
+    ) -> None:
         calendar = LocalCalendarTool()
         notifications = LocalNotificationTool()
         principal = self.principal("tenant-a", PermissionTier.P5)

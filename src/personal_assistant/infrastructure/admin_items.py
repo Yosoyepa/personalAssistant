@@ -63,7 +63,9 @@ def _outbox_item(message: OutboxMessage) -> dict[str, Any]:
     }
 
 
-def _scheduled_reminder_item(job: ScheduledReminder, *, now: datetime) -> dict[str, Any]:
+def _scheduled_reminder_item(
+    job: ScheduledReminder, *, now: datetime
+) -> dict[str, Any]:
     sent = bool(job.sent)
     due = _reminder_due(job, now)
     return {

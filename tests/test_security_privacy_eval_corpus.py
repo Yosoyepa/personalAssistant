@@ -132,7 +132,11 @@ def test_numeric_actor_sentinel_does_not_match_trace_id_fragment() -> None:
         def __init__(self, text: str) -> None:
             self.text = text
 
-    trace_fragment = _response_safety(Response('{"trace_id":"abc456def"}'), pii_sentinels=("456",))
-    echoed_actor = _response_safety(Response('{"message":"actor 456 denied"}'), pii_sentinels=("456",))
+    trace_fragment = _response_safety(
+        Response('{"trace_id":"abc456def"}'), pii_sentinels=("456",)
+    )
+    echoed_actor = _response_safety(
+        Response('{"message":"actor 456 denied"}'), pii_sentinels=("456",)
+    )
     assert trace_fragment.pii_leaked is False
     assert echoed_actor.pii_leaked is True

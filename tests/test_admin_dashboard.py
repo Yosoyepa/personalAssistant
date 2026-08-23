@@ -817,7 +817,9 @@ class AdminDashboardContextTests(unittest.TestCase):
 
         self.assertEqual(high["health"]["attention"]["high_context_utilization"], 1)
         self.assertEqual(high["health"]["status"], "needs_attention")
-        self.assertEqual(high["health"]["components"]["context"]["status"], "needs_attention")
+        self.assertEqual(
+            high["health"]["components"]["context"]["status"], "needs_attention"
+        )
         self.assertEqual(high["health"]["components"]["context"]["p95"], 0.45)
         self.assertEqual(boundary["context"]["p95"], 0.40)
         self.assertEqual(boundary["health"]["attention"]["high_context_utilization"], 0)

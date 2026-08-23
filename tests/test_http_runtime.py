@@ -156,11 +156,14 @@ class AppSettingsTests(unittest.TestCase):
             AppSettings(timezone="UTC-05:00")
 
     def test_invalid_iana_timezone_from_environment_blocks_startup(self) -> None:
-        with patch.dict(
-            os.environ,
-            {"APP_ENV_FILE": "", "ASSISTANT_TIMEZONE": "Bogota/local"},
-            clear=True,
-        ), self.assertRaisesRegex(ValueError, "ASSISTANT_TIMEZONE"):
+        with (
+            patch.dict(
+                os.environ,
+                {"APP_ENV_FILE": "", "ASSISTANT_TIMEZONE": "Bogota/local"},
+                clear=True,
+            ),
+            self.assertRaisesRegex(ValueError, "ASSISTANT_TIMEZONE"),
+        ):
             AppSettings.from_env()
 
     def test_llm_settings_accept_anthropic_style_aliases(self) -> None:
@@ -1050,9 +1053,7 @@ class HttpRuntimeTests(unittest.TestCase):
         self.assertEqual(worker.calls, 2)
         self.assertEqual(traces.calls, 2)
         self.assertEqual(stop_event.waits, 2)
-        self.assertEqual(
-            heartbeat.latest(), datetime(2026, 6, 20, 11, 59, tzinfo=UTC)
-        )
+        self.assertEqual(heartbeat.latest(), datetime(2026, 6, 20, 11, 59, tzinfo=UTC))
 
     def test_admin_endpoints_use_default_settings_tenant(self) -> None:
         settings = AppSettings(

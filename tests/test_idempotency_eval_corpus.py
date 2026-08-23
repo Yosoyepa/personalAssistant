@@ -94,14 +94,20 @@ def test_idempotency_corpus_covers_all_v2_dimensions_and_transports() -> None:
     tenant_cases = [case for case in cases if case["category"] == "tenant"]
     assert tenant_cases
     assert all(case["expected"]["crossTenantVisibleRows"] == 0 for case in tenant_cases)
-    assert all(case["expected"]["firstTenantWorkflowRows"] == 1 for case in tenant_cases)
-    assert all(case["expected"]["secondTenantWorkflowRows"] == 1 for case in tenant_cases)
+    assert all(
+        case["expected"]["firstTenantWorkflowRows"] == 1 for case in tenant_cases
+    )
+    assert all(
+        case["expected"]["secondTenantWorkflowRows"] == 1 for case in tenant_cases
+    )
 
 
 def test_cases_execute_against_production_idempotency_contracts() -> None:
     for case in _cases():
         actual = execute(InputModel.model_validate(case["input"]))
-        expected = ExpectedModel.model_validate(case["expected"]).model_dump(mode="json")
+        expected = ExpectedModel.model_validate(case["expected"]).model_dump(
+            mode="json"
+        )
         assert actual == expected, case["id"]
 
 

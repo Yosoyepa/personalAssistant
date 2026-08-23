@@ -100,9 +100,7 @@ class ScriptedNotificationProvider:
                 )
             )
             if not self._remaining:
-                raise InjectedDeliveryCrash(
-                    "provider called more times than scripted"
-                )
+                raise InjectedDeliveryCrash("provider called more times than scripted")
             outcome = self._remaining.pop(0)
         if self.observe_before_result is not None:
             self.observe_before_result(principal, request)

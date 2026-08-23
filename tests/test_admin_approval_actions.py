@@ -21,9 +21,7 @@ try:
     from personal_assistant.infrastructure.config import AppSettings
     from personal_assistant.infrastructure.http import create_app
 except ImportError:
-    pytest.skip(
-        "FastAPI optional dependency is not installed", allow_module_level=True
-    )
+    pytest.skip("FastAPI optional dependency is not installed", allow_module_level=True)
 
 
 def _approval(
@@ -138,9 +136,9 @@ class AdminApprovalActionRenderTests(unittest.TestCase):
     def test_conflict_feedback_uses_fresh_server_status(self) -> None:
         html = self.dashboard.render_html(self.principal)
 
-        self.assertIn('response.status === 404', html)
+        self.assertIn("response.status === 404", html)
         self.assertIn("approval not found", html)
-        self.assertIn('response.status === 409', html)
+        self.assertIn("response.status === 409", html)
         self.assertIn('fetch("/v1/runtime/approvals"', html)
         self.assertIn("approval was already ${currentStatus}", html)
 
@@ -283,9 +281,7 @@ class AdminApprovalActionHttpTests(unittest.TestCase):
         self.assertEqual(conflict.json()["error"]["message"], "request conflict")
         approvals = self.client.get("/v1/runtime/approvals", headers=self.headers)
         self.assertEqual(approvals.status_code, 200, approvals.text)
-        statuses = {
-            item["approval_id"]: item["status"] for item in approvals.json()
-        }
+        statuses = {item["approval_id"]: item["status"] for item in approvals.json()}
         self.assertEqual(statuses[approval_id], "rejected")
         self.assertEqual(self.container.calendar.list_events(self.principal()), [])
         self.assertEqual(self.container.scheduler.list_for_tenant(self.principal()), [])
@@ -308,9 +304,7 @@ class AdminApprovalActionHttpTests(unittest.TestCase):
         self.assertEqual(conflict.json()["error"]["message"], "request conflict")
         approvals = self.client.get("/v1/runtime/approvals", headers=self.headers)
         self.assertEqual(approvals.status_code, 200, approvals.text)
-        statuses = {
-            item["approval_id"]: item["status"] for item in approvals.json()
-        }
+        statuses = {item["approval_id"]: item["status"] for item in approvals.json()}
         self.assertEqual(statuses[approval_id], "approved")
 
     def test_unknown_approval_returns_not_found_detail(self) -> None:

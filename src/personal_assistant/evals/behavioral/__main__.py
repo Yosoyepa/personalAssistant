@@ -124,5 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if run.errored else 0
 
 
-if __name__ == "__main__":  # pragma: no cover  # reason: entrada CLI directa; no se ejecuta bajo pytest
+if (
+    __name__ == "__main__"
+):  # pragma: no cover  # reason: entrada CLI directa; no se ejecuta bajo pytest
     raise SystemExit(main())

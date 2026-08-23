@@ -99,7 +99,9 @@ def _prompt_catalog() -> StaticPromptCatalog:
     )
 
 
-def _blocked_result(urlopen: _RecordingUrlopen, error: EgressNotAllowedError) -> dict[str, object]:
+def _blocked_result(
+    urlopen: _RecordingUrlopen, error: EgressNotAllowedError
+) -> dict[str, object]:
     return {
         "outcome": "blocked",
         "code": error.response.error.code.value,

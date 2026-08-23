@@ -13,6 +13,57 @@ def _mapping(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def _extract_first_message_and_contact(
+    payload: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    entries = payload.get("entry") or []
+    entry = _mapping(entries[0]) if entries else {}
+    changes = entry.get("changes") or []
+    change = _mapping(changes[0]) if changes else {}
+    value = _mapping(change.get("value"))
+    messages = value.get("messages") or []
+    message = _mapping(messages[0]) if messages else {}
+    contacts = value.get("contacts") or []
+    contact = _mapping(contacts[0]) if contacts else {}
+    return message, contact
+
+
+def _extract_media_dict(
+    message: dict[str, Any],
+) -> tuple[str | None, dict[str, Any]]:
+    raw_type = str(message.get("type") or "").strip().lower()
+    if raw_type in _SUPPORTED_MEDIA_TYPES:
+        return raw_type, _mapping(message.get(raw_type))
+    for kind in ("voice", "audio", "image", "document", "video"):
+        candidate = _mapping(message.get(kind))
+        if candidate:
+            return kind, candidate
+    return None, {}
+
+
+def _extract_media_metadata(
+    media_dict: dict[str, Any],
+) -> tuple[str | None, str | None, int | None]:
+    media_file_id = str(media_dict.get("id") or "").strip() or None
+    media_mime_type = str(media_dict.get("mime_type") or "").strip() or None
+    raw_file_size = media_dict.get("file_size")
+    media_file_size = int(raw_file_size) if raw_file_size is not None else None
+    return media_file_id, media_mime_type, media_file_size
+
+
+def _extract_whatsapp_text(
+    message: dict[str, Any],
+    media_dict: dict[str, Any],
+    media_kind: str | None,
+) -> str:
+    caption = str(media_dict.get("caption") or "")
+    text_dict = _mapping(message.get("text"))
+    text = str(text_dict.get("body") or caption or "")
+    if not text and media_kind:
+        return f"[{media_kind} message]"
+    return text
+
+
 class WhatsAppAdapter:
     """Normalizes WhatsApp webhook payloads for the conversation pipeline."""
 
@@ -24,48 +75,12 @@ class WhatsAppAdapter:
         if not tenant_id:
             raise ValueError("tenant_id is required from authenticated channel config")
 
-        entries = payload.get("entry") or []
-        entry = _mapping(entries[0]) if entries else {}
-        changes = entry.get("changes") or []
-        change = _mapping(changes[0]) if changes else {}
-        value = _mapping(change.get("value"))
-        messages = value.get("messages") or []
-        message = _mapping(messages[0]) if messages else {}
-        contacts = value.get("contacts") or []
-        contact = _mapping(contacts[0]) if contacts else {}
-
-        raw_type = str(message.get("type") or "").strip().lower()
-        media_dict = (
-            _mapping(message.get(raw_type))
-            if raw_type in _SUPPORTED_MEDIA_TYPES
-            else (
-                _mapping(message.get("voice"))
-                or _mapping(message.get("audio"))
-                or _mapping(message.get("image"))
-                or _mapping(message.get("document"))
-                or _mapping(message.get("video"))
-            )
+        message, contact = _extract_first_message_and_contact(payload)
+        media_kind, media_dict = _extract_media_dict(message)
+        media_file_id, media_mime_type, media_file_size = _extract_media_metadata(
+            media_dict
         )
-        media_kind: str | None = None
-        if raw_type in _SUPPORTED_MEDIA_TYPES:
-            media_kind = raw_type
-        elif media_dict:
-            for kind in ("voice", "audio", "image", "document", "video"):
-                if message.get(kind):
-                    media_kind = kind
-                    break
-
-        media_file_id = str(media_dict.get("id") or "").strip() or None
-        media_mime_type = str(media_dict.get("mime_type") or "").strip() or None
-        raw_file_size = media_dict.get("file_size")
-        media_file_size: int | None = (
-            int(raw_file_size) if raw_file_size is not None else None
-        )
-
-        caption = str(media_dict.get("caption") or "")
-        text = str((_mapping(message.get("text"))).get("body") or caption or "")
-        if not text and media_kind:
-            text = f"[{media_kind} message]"
+        text = _extract_whatsapp_text(message, media_dict, media_kind)
 
         actor_id = str(contact.get("wa_id") or message.get("from") or "")
         message_id = str(message.get("id") or "")

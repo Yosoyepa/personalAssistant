@@ -18,7 +18,11 @@ def _trace_error_category(event: TraceEvent) -> str:
     model = (event.model or "").lower()
     input_keys = {str(key).lower() for key in event.input_summary}
     input_text = " ".join(str(value).lower() for value in event.input_summary.values())
-    error_text = json.dumps(event.error, default=str, sort_keys=True).lower() if event.error else ""
+    error_text = (
+        json.dumps(event.error, default=str, sort_keys=True).lower()
+        if event.error
+        else ""
+    )
 
     if (
         "audio" in tool_name
@@ -26,7 +30,13 @@ def _trace_error_category(event: TraceEvent) -> str:
         or "tts" in tool_name
         or "audio" in run_id
         or "transcription" in run_id
-        or {"media_kind", "media_mime_type", "media_file_size", "transcription_filename"} & input_keys
+        or {
+            "media_kind",
+            "media_mime_type",
+            "media_file_size",
+            "transcription_filename",
+        }
+        & input_keys
         or "audio" in input_text
         or "audio" in error_text
         or "transcrib" in error_text
@@ -42,9 +52,18 @@ def _trace_error_category(event: TraceEvent) -> str:
         or "model" in error_text
     ):
         return "llm"
-    if event.event_type == TraceEventType.tool_called or event.tool_call or "tool" in error_text:
+    if (
+        event.event_type == TraceEventType.tool_called
+        or event.tool_call
+        or "tool" in error_text
+    ):
         return "tool"
-    if event.event_type == TraceEventType.agent_failed or "workflow" in input_keys or "workflow" in run_id or "workflow" in error_text:
+    if (
+        event.event_type == TraceEventType.agent_failed
+        or "workflow" in input_keys
+        or "workflow" in run_id
+        or "workflow" in error_text
+    ):
         return "workflow"
     return "unknown"
 

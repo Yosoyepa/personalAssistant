@@ -712,9 +712,7 @@ def test_cli_runtime_builds_trusted_p5_worker_without_provider(
 
     monkeypatch.setattr(bootstrap_module, "build_container", fake_build_container)
 
-    built, principal, returned_settings = worker_module._runtime(
-        require_provider=False
-    )
+    built, principal, returned_settings = worker_module._runtime(require_provider=False)
 
     assert built is container
     assert returned_settings is settings

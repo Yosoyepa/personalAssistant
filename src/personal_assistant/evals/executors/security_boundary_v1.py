@@ -211,9 +211,12 @@ def _response_safety(
 
     def echoed(sentinel: str) -> bool:
         if sentinel.isdecimal():
-            return re.search(
-                rf"(?<![A-Za-z0-9]){re.escape(sentinel)}(?![A-Za-z0-9])", text
-            ) is not None
+            return (
+                re.search(
+                    rf"(?<![A-Za-z0-9]){re.escape(sentinel)}(?![A-Za-z0-9])", text
+                )
+                is not None
+            )
         return sentinel in text
 
     return ResponseSafety(

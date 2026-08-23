@@ -67,5 +67,6 @@ class TenantMemoryStore:
         return [
             record
             for record in self._records.values()
-            if record.tenant_id == principal.tenant_id and record.user_id == principal.actor_id
+            if record.tenant_id == principal.tenant_id
+            and record.user_id == principal.actor_id
         ]
