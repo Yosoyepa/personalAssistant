@@ -16,7 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 api = [
   "fastapi>=0.141.1",
-  "uvicorn[standard]>=0.51.0",
+  "uvicorn[standard]>=0.52.4",
 ]
 test = [
   "fastapi>=0.141.1",
